@@ -3,6 +3,8 @@
 use Illuminate\Support\Str;
 
 return [
+    // Keep existing session payloads readable across the Laravel 13 upgrade.
+    'serialization' => 'php',
 
     /*
     |--------------------------------------------------------------------------
