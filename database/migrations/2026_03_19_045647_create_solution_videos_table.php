@@ -18,9 +18,7 @@ return new class extends Migration
                 ->constrained('solutions')
                 ->cascadeOnDelete();
 
-            $table->foreignId('category_id')
-                ->constrained('video_categories')
-                ->cascadeOnDelete();
+            $table->foreignId('category_id');
 
             $table->string('title');
 
