@@ -162,3 +162,6 @@ input::placeholder {color:#56677e}
 .editorial pre {white-space:pre-wrap}
 .editorial table {border-collapse:collapse;width:100%}
 .editorial :is(td,th) {padding:10px;border:1px solid var(--line)}
+.usecase {border-top:1px solid var(--line)}
+button:disabled {background:#56647a;cursor:not-allowed}
+form small,[role=alert] {color:#ac2334}
