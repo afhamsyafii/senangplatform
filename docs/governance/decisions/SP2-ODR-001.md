@@ -42,4 +42,3 @@ The following remain unapproved or unverified:
 - Production deployment.
 
 Distinguish approved decisions from proposed implementation choices.
-

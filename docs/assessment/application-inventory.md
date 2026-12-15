@@ -18,3 +18,7 @@ For **each** entry the legal provider, login URL, registration URL, support URL,
 ## Phase 01A verification
 
 For all eight rows the website column is a published observation only. Official website, login, registration and authentication capability remain individually unverified for each. No managed launch destination has approval. The product allowlist is empty. The Brain card conflict remains unresolved. No destination probing, federation or metadata changes occurred. Editorial exceptions must not be used to circumvent product review.
+
+## Phase 02 disposition
+
+The [content inventory](../content/application-content-inventory.md) preserves these observations. The [approval register](../content/content-approval-register.md) separates ownership, verified websites, actual approvals, service endpoints and federation for each provider. All eight public application destinations remain disabled.
