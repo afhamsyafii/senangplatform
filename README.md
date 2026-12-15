@@ -32,4 +32,10 @@ php artisan test
 php artisan route:list
 ```
 
-Use Linux for the disposable SQLite script. Build assets before tests. Read [the test report](docs/testing/phase-01-test-report.md) for scope and the legacy rollback failure. Start with [governance](AGENTS.md), [specification](docs/SRS.md), [architecture](docs/architecture/overview.md), [operations](docs/operations/deployment.md) and [owner review](docs/implementation/phase-01-completion-report.md).
+Use Linux for the disposable SQLite script. Build assets before tests. Read [the test report](docs/testing/phase-01a-test-report.md) for scope and the repaired rollback checks. Start with [governance](AGENTS.md), [specification](docs/SRS.md), [architecture](docs/architecture/overview.md), [operations](docs/operations/deployment.md) and [owner review](docs/implementation/phase-01-completion-report.md).
+
+## Phase 01A verification
+
+Read the [remediation report](docs/implementation/phase-01a-remediation-report.md) before considering merge. Public registration is disabled by default. Keep PUBLIC_REGISTRATION=false. Existing login remains available. Admin remains closed. Do not enable tracking or infer any approved website from the database. Only reviewed exact URLs in config/platform.php can enable external links. Contact needs both CAPTCHA settings, CONTACT_RECIPIENT, verified sender and non-log mail transport. Use only synthetic fixtures and mocked services in tests.
+
+Run bash tests/Database/verify.sh with sqlite, mysql:8.4 and mariadb:11.4 individually (Linux, Docker, full history, pdo_mysql for strict engines). For browser tests install Python Playwright and browsers in an isolated environment and run python tests/Browser/public.py with chromium, firefox and webkit separately. BROWSER_PATH can override the executable. See [test evidence](docs/testing/phase-01a-test-report.md). Full disposable rollback now passes. [Production recovery](docs/operations/migration-recovery.md) still requires a reviewed backup and repair plan.

@@ -11,3 +11,10 @@ All seven decisions are proposed for owner review. Local implementation does not
 |ADR-005 Proposed|Existing relational history with ordering defects|SQLite for isolated checks, InnoDB MySQL or MariaDB proposed for production|SQLite-only or rewrite history|Preserve data and transactional constraints|Test collation, FKs and rollback on target engine first|Verified ledger, version and restore test|
 |ADR-006 Proposed|External source unavailable|Approved redirects first. OIDC preferred for modern providers, SAML for enterprise metadata, provider-specific only after review|Embedded authentication or automatic email linking rejected|Each protocol needs explicit trust and sandbox validation|Stable issuer plus subject mappings, independent version approval, no IdP installed|Provider contract and separate pilot gate|
 |ADR-007 Proposed|Host capabilities unknown|Environment-specific secrets, built assets, public-only root, read-only PR CI|Shared credentials, push deployment, public project root|Reduce exposure and isolate verification|No automatic release. Restore and worker procedures required|Hosting checklist and approval|
+
+## Phase 01A amendments • proposed for owner review
+
+- ADR-004 retains existing login and self-service with registration closed by default. No verification backfill. Staff continuity is a production blocker.
+- ADR-005 adopts [deferred FK creation](../operations/database-compatibility.md) and symmetric disposable inverses. Reject filename changes and ledger manipulation. Completed schemas are unchanged. Partial ledgers require inspection.
+- ADR-006 applies exact, initially empty product and editorial approvals to legacy surfaces. Separate trusted local media and provider-specific video embedding. Symfony HTML Sanitizer 7.4 fits PHP 8.4 and the existing Symfony component line. Prefer allowlisted output over raw HTML or destructive mass cleanup. Unsupported formatting can disappear.
+- ADR-007 retains one read-only PR job. Run the three-engine suite locally, avoiding three more runners per change. Plan target-host staging and Laravel lifecycle work before release.

@@ -1,11 +1,11 @@
-# Phase 01 • owner review
+# Phase 01 • reassessed after [Phase 01A](phase-01a-remediation-report.md)
 
 ## A. Executive verdict
 
 |Decision|Verdict|Basis|
 |---|---|---|
-|Owner review|CONDITIONAL GO|Local foundation checks pass. Review the operational changes and rollback findings.|
-|Merge|NO-GO|Resolve legacy schema compatibility and staff continuity. Require CI and owner approval.|
+|Owner review|GO|Review evidence and outstanding policy gates.|
+|Merge|NO-GO|Require owner acceptance of staff lockout, scope and CI.|
 |Production|NO-GO|No approved infrastructure, data migration, privacy review or restore rehearsal.|
 |Phase 02 implementation|NO-GO|Explicit approval, content and URL decisions pending.|
 
@@ -27,15 +27,15 @@ See [grouped files](files.md). No removed files. 93fa8dd remediated dependency l
 
 ## F. Database verification
 
-SQLite framework up/down/up passed, 14 migrations applied. No schema edits. Full historic rollback failed on menu_items after pages was removed. Do not use it for recovery. Strict-engine FK order, solutions.down and live ledger require separate review. Restore a verified snapshot or roll back compatible code per runbook.
+SQLite, MySQL and MariaDB now pass complete disposable resets, reapplication and populated upgrades. Inspect live ledger and rehearse a restore separately.
 
 ## G. Security verification
 
-Host, TLS, key, CSRF, error, admin and header controls exercised. Final Composer and npm audits clean within scope. Resolve legacy rich content, uncontrolled links, client scripts, reset flow and upgrade runway before release. [Threat model](../security/security-baseline.md).
+Host, TLS, key, CSRF, error, admin and header controls exercised. Final Composer and npm audits clean within scope. See [updated review](../security/phase-01a-security-review.md) for rendering controls, unresolved staff continuity and edge requirements.
 
 ## H. Results
 
-38 passed, 261 assertions, zero skipped. Build, changed-file Pint, scoped PHPStan and workflow lint passed. Five Chromium widths passed on the new state. See [commands, exceptions and screenshots](../testing/phase-01-test-report.md).
+71 passed, 419 assertions, zero skipped. [Phase 01A commands, limitations and screenshots](../testing/phase-01a-test-report.md).
 
 ## I. Acceptance criteria
 
@@ -50,22 +50,22 @@ Host, TLS, key, CSRF, error, admin and header controls exercised. Final Composer
 |AC-07|Modular architecture is documented.|PASS|Architecture overview and ADR-003|
 |AC-08|Public, member and administrative boundaries are defined.|PASS|Route contract and closed gate|
 |AC-09|Logical database model is documented.|PASS|Data model and constraints|
-|AC-10|Foundational migrations are safe and reproducible.|PARTIAL|Three framework rollbacks pass, wider legacy rollback fails, MySQL unverified|
+|AC-10|Foundational migrations are safe and reproducible.|PASS|Three disposable engines passed resets, reapply and populated upgrade|
 |AC-11|Future SSO integration boundaries are documented.|PASS|Integration contract and ADR-006|
 |AC-12|External application inventory distinguishes verified and unverified information.|PASS|Eight inventory rows with conflicting Brain links|
-|AC-13|Sensitive files and credentials are excluded from Git.|PARTIAL|Ignore patterns and tracked filename review, no historical secret audit|
+|AC-13|Sensitive files and credentials are excluded from Git.|PASS|Redacted Gitleaks history and tracked scan, ignored local artifacts excluded|
 |AC-14|Production security configuration requirements are documented.|PASS|Security baseline and hosting checklist|
-|AC-15|Applicable baseline security controls are implemented and tested.|PARTIAL|FoundationTest passes, legacy raw content and edge controls require review|
+|AC-15|Applicable baseline security controls are implemented and tested.|PASS|Header, HTTPS, CSP, rendering, registration, admin and form tests. Edge review deferred|
 |AC-16|No insecure placeholder authentication or administrative bypass exists.|PASS|All admin routes deny ordinary authenticated access, no bypass introduced|
 |AC-17|No external application password collection or authentication workaround exists.|PASS|No provider credential workflow, no federation|
 |AC-18|No unresolved known critical or high-severity security finding is silently accepted.|PASS|High and critical advisories remediated, other risks recorded as blockers|
 |AC-19|Reusable layout and design system conventions are established.|PASS|Foundation shell, empty state, tokens and existing form components|
 |AC-20|Foundational public interface builds and renders successfully.|PASS|Vite build and two home states in Pest|
-|AC-21|Responsive and accessibility smoke checks are performed where tooling permits.|PASS|Chromium five widths and keyboard smoke, limited to foundation|
-|AC-22|Automated tests pass in the supported test environment.|PASS|38 Pest tests passed|
+|AC-21|Responsive and accessibility smoke checks are performed where tooling permits.|PASS|Chromium, Firefox and WebKit at five widths|
+|AC-22|Automated tests pass in the supported test environment.|PASS|71 Pest tests passed|
 |AC-23|Frontend assets compile successfully.|PASS|Vite 66 modules|
 |AC-24|Formatting and applicable static analysis checks pass.|PASS|Changed PHP Pint and scoped PHPStan pass|
-|AC-25|Dependency audit results are documented.|PASS|Test report lists affected packages and residual scope|
+|AC-25|Dependency audit results are documented.|PASS|Updated audits and vendor exclusions recorded|
 |AC-26|CI foundation is prepared and its execution status recorded.|PASS|Actionlint passed, remote state in delivery message|
 |AC-27|Deployment, backup and rollback requirements are documented.|PASS|Operations release and recovery runbook|
 |AC-28|Remaining hosting compatibility requirements are explicitly identified.|PASS|Hosting checklist, all host items unverified|
@@ -73,7 +73,7 @@ Host, TLS, key, CSRF, error, admin and header controls exercised. Final Composer
 |AC-30|Requirements traceability matrix is completed.|PASS|73 unique SRS rows mapped|
 |AC-31|AGENTS.md and development documentation are available.|PASS|AGENTS and README|
 |AC-32|Phase 02 prerequisites are documented.|PASS|Roadmap and owner decisions|
-|AC-33|No unauthorised production changes have occurred.|PASS|Read-only public homepage observation only|
+|AC-33|No unauthorised production changes have occurred.|PASS|Isolated synthetic tests only|
 |AC-34|No direct changes to main have occurred.|PASS|Implementation on feature branch|
 |AC-35|All work is isolated, reviewable and accompanied by actual test evidence.|PASS|Git inventory, tests and screenshots|
 

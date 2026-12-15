@@ -14,3 +14,7 @@ All rows observed 15 December 2026 on [the public homepage](https://senangplatfo
 |Senang LMS|Deliver school and corporate training|Learning|https://senanglms.com/|Unavailable|
 
 For **each** entry the legal provider, login URL, registration URL, support URL, authentication protocols, provisioning, logout and entitlement behaviour remain unverified. Ask each provider to confirm these and the exact canonical destination in writing. Resolve Brain independently. No allowlist, SSO or provider endorsement follows from a website link. Existing editorial links are outside the future launcher.
+
+## Phase 01A verification
+
+For all eight rows the website column is a published observation only. Official website, login, registration and authentication capability remain individually unverified for each. No managed launch destination has approval. The product allowlist is empty. The Brain card conflict remains unresolved. No destination probing, federation or metadata changes occurred. Editorial exceptions must not be used to circumvent product review.

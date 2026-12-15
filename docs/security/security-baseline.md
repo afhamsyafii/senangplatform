@@ -1,5 +1,6 @@
 # Baseline and threat model
 
+Phase 01 baseline preserved for historical comparison. See [Phase 01A review](phase-01a-security-review.md) for current mitigations and remaining risks.
 WebBoundary checks Host against APP_URL with loopback allowances only for local/testing. No forwarded proxy trust added. Outside those environments require secure transport, HTTPS origin, key, secure sessions and debug off. Only local/testing may enable debug. Host-only HttpOnly SameSite=Lax sessions, login regeneration and CSRF are retained. Reject unknown hosts at ingress as well. Static files bypass Laravel headers. CSP restricts base, objects, forms and framing. It does **not** block all scripts. Inventory legacy inline scripts, CDN and rich content before nonce enforcement. Test HTTPS and redirects before enabling staged HSTS. No preload or subdomain mandate.
 
 |Threat|Current control|Required follow-up|

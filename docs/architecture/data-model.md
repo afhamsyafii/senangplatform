@@ -15,4 +15,4 @@ Use plural snake_case tables, unsigned bigint id, UTF-8 (utf8mb4), UTC created_a
 |Governance|tickets belong to a user, ticket_messages to ticket and author. audit_events immutable with actor, target and outcome. system_settings unique key without secrets.|
 |Later|organisations and organisation_memberships unique organisation/user. integrations belong to applications. external_identities unique issuer/subject with verified user FK, never an email join.|
 
-Legacy migration hazards and rollback evidence are in [testing](../testing/phase-01-test-report.md). Do not run generic rollback on populated systems.
+Phase 01A corrected historical bodies without changing the final schema. See [compatibility](../operations/database-compatibility.md). Do not run generic rollback on populated systems.

@@ -1,5 +1,6 @@
 # Owner decisions and sequencing
 
+The original rollback failure was resolved on disposable databases in Phase 01A. See [remediation](phase-01a-remediation-report.md) for updated acceptance and remaining staff and hosting gates.
 Phase 01 stops at draft review. Before merge reconcile the deployed commit and migration history, agree to the staff lockout, analytics pause and profile path change, validate the target DB with restored fixtures and assess legacy rich content and dependencies. Check CI and approve a rollback plan.
 
 Recommend Phase 02 — Public Website & Software Catalogue only after explicit approval. Require official naming, logos, approved copy and categories for eight applications, confirmed URLs including Brain, ownership of editorial approvals, sanitisation rules, private media policy, URL/slug mapping, SEO baseline, contact routing and privacy review. Build on the shell, translation keys, catalogue boundary and versioning proposal. No automatic enablement of launch or accounts.
