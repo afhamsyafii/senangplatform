@@ -33,6 +33,7 @@ def run(engine, directory):
             print(engine, browser.version, flush=True)
             page = browser.new_page()
             page.set_default_timeout(9000)
+            page.emulate_media(reduced_motion='reduce')
             if engine == 'chromium':
                 page.add_init_script("""
                     window.lcp = window.cls = 0;
@@ -98,6 +99,10 @@ def run(engine, directory):
                     ['Ledger Studio','Accounting','Organise invoices and review monthly expenses.'],
                     ['Team Notes','Productivity','Keep project notes and meeting decisions together.'],
                     ['Market Desk','Commerce','Review orders and manage a digital storefront.'],
+                    ['Classroom Atlas','Learning','Organise training sessions and course materials.'],
+                    ['Neighbour Circle','Community','Coordinate local events and shared spaces.'],
+                    ['Care Network','Welfare','Connect volunteers with community projects.'],
+                    ['Link Studio','Networking','Share professional contact information.'],
                 ] as [$name,$category,$description]) {
                     $rows['solutions'][]=array_replace($rows['solutions'][0],['name'=>$name,'slug'=>Str::slug($name),'category'=>$category,'overview'=>$description]);
                 }
@@ -110,7 +115,17 @@ def run(engine, directory):
             """],input=password,text=True,env=env,check=True)
             for w in widths:
                 check('/','home',w)
+                assert page.locator('.discovery .product').count()==8
                 assert page.locator('footer a[href="/page/about"]').is_visible()
+                assert page.locator('footer a[href="/page/about"]').inner_text()=='About — Company'
+                assert page.locator('footer a').evaluate_all('links=>new Set(links.map(a=>a.href)).size===links.length')
+                assert page.locator('#hub figcaption').inner_text()=='Coming in a future release — Concept preview.'
+                assert page.locator('#hub a, #hub button').count()==0
+                assert page.locator('.hero .btn').first.evaluate("el=>getComputedStyle(el).transitionDuration")=='0s'
+                if engine=='chromium' and w in (375,1440):
+                    page.locator('#hub').screenshot(path=output/f'hub-{w}.png')
+                    page.locator('footer').screenshot(path=output/f'footer-{w}.png')
+                    page.evaluate('window.scrollTo(0,0)')
                 if w < 1001:
                     page.locator('.menu').click()
                     assert page.locator('#primary').is_visible()
@@ -176,6 +191,20 @@ def run(engine, directory):
                 page.get_by_label('Your Name').fill('Demo')
                 assert not page.locator('form.panel').evaluate('form=>form.checkValidity()')
                 assert page.locator('form.panel button').is_disabled()
+                if w in (375,1440):
+                    message='Please help me compare the training plans.\nWhich plan includes course materials?'
+                    page.locator('#message').fill(message)
+                    page.locator('#subject').fill('Training enquiry')
+                    page.locator('#phone').fill('0123456789')
+                    # Exercise server validation without a CAPTCHA token or a real recipient.
+                    with page.expect_navigation(wait_until='load'):
+                        page.locator('form.panel').evaluate('form=>form.submit()')
+                    assert page.locator('#message').input_value()==message
+                    assert page.locator('#email-error').inner_text().strip()
+                    assert page.locator('form.panel button').is_disabled()
+                    assert page.evaluate('document.documentElement.scrollWidth')<=w
+                    if engine=='chromium':
+                        page.screenshot(path=output/f'validation-{w}.png',full_page=True)
                 check('/register','register',w,404)
                 check('/missing','error',w,404)
                 check('/login','login',w)
