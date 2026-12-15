@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ContactRequest;
 use App\Models\Contact;
+use App\Support\ContactCaptcha;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
@@ -31,48 +34,45 @@ class ContactController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ContactRequest $request, ContactCaptcha $captcha): RedirectResponse
     {
-        $request->validate([
-            'full_name' => 'required|string|max:255',
-            'email' => 'required|email',
-            'phone' => 'required|string|max:20',
-            'subject' => 'required|string|max:255',
-            'message' => 'required|string',
-            'g-recaptcha-response' => 'required',
-        ]);
-
-        abort_unless(config('services.recaptcha.secret_key') && config('services.recaptcha.site_key'), 503);
-        $response = Http::asForm()->post(
-            'https://www.google.com/recaptcha/api/siteverify',
-            [
-                'secret' => config('services.recaptcha.secret_key'),
-                'response' => $request->input('g-recaptcha-response'),
-                'remoteip' => $request->ip(),
-            ]
-        );
-
-        $result = $response->json();
-
-        if (! $response->successful() || ($result['success'] ?? false) !== true) {
-            return back()->withErrors([
-                'captcha' => 'Please verify you are not a robot.',
-            ])->withInput();
+        $fields = $request->safe()->only(['full_name', 'email', 'phone', 'subject', 'message']);
+        if (! $captcha->passes($request->validated('g-recaptcha-response'), $request->getHost())) {
+            return to_route('contact')->withInput($fields)->withErrors(['captcha' => __('Verification failed. Please try again.')]);
         }
 
-        // Save to database
-        $contact = Contact::create(
-            $request->except('g-recaptcha-response')
-        );
+        $key = 'contact:'.hash_hmac('sha256', serialize($fields), config('app.key'));
+        if (! Cache::add($key, true, 120)) {
+            return to_route('contact')->with('notice', __('An identical request was recently submitted. Please wait before retrying.'));
+        }
 
-        Mail::send('emails.contact', ['contact' => $contact], function ($m) use ($contact) {
-            $m->from('admin@goldcheers.com.my', 'Senang Platform Website');
-            $m->replyTo($contact->email, $contact->full_name);
-            $m->to('admin@goldcheers.com.my', 'Admin')
-                ->subject('New Contact Message from '.$contact->full_name.': '.$contact->subject);
-        });
+        try {
+            $contact = Contact::create($fields);
+        } catch (\Throwable $exception) {
+            Cache::forget($key);
+            throw $exception;
+        }
 
-        return back()->with('success', 'Your message has been sent successfully!');
+        $recipient = config('platform.contact_recipient');
+        $sender = config('mail.from.address');
+        $saved = __('Enquiry saved. Email notification could not be confirmed.');
+        if (! filter_var($recipient, FILTER_VALIDATE_EMAIL) || ! filter_var($sender, FILTER_VALIDATE_EMAIL)) {
+            return to_route('contact')->with('notice', $saved);
+        }
+
+        try {
+            $sent = Mail::send('emails.contact', ['contact' => $contact], function ($mail) use ($contact, $recipient, $sender) {
+                $mail->from($sender)->replyTo($contact->email, $contact->full_name)
+                    ->to($recipient)->subject('New contact enquiry');
+            });
+        } catch (\Throwable) {
+            logger()->warning('Contact notification failed', ['contact_id' => $contact->id]);
+
+            return to_route('contact')->with('notice', $saved);
+        }
+
+        return $sent ? to_route('contact')->with('success', __('Enquiry saved. Email notification submitted.'))
+            : to_route('contact')->with('notice', $saved);
     }
 
     public function quote(Request $request)

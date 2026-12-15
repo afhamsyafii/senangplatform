@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'registration' => env('PUBLIC_REGISTRATION', false) === true,
+    'contact_recipient' => env('CONTACT_RECIPIENT'),
     // Exact, independently reviewed URLs only. No provider approvals yet.
     'product_links' => [], // keyed by product slug
     'editorial_links' => [],

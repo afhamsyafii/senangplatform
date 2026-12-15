@@ -28,12 +28,12 @@ final class EditorialHtml implements AttributeSanitizerInterface
         return new HtmlString((new HtmlSanitizer($config))->sanitize($html ?? ''));
     }
 
-    public function getSupportedElements(): ?array
+    public function getSupportedElements(): array
     {
         return ['a', 'img'];
     }
 
-    public function getSupportedAttributes(): ?array
+    public function getSupportedAttributes(): array
     {
         return ['href', 'src'];
     }

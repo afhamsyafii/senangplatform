@@ -1,5 +1,9 @@
 <?php
 
+beforeEach(function () {
+    config(['platform.registration' => true]);
+});
+
 test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 

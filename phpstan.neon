@@ -4,3 +4,5 @@ parameters:
         - app/Http/Middleware/WebBoundary.php
         - app/Http/Controllers/HomeController.php
         - app/Providers/AppServiceProvider.php
+        - app/Support
+        - app/Http/Requests/ContactRequest.php

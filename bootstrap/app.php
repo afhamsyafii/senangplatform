@@ -18,5 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(WebBoundary::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['g-recaptcha-response', 'token']);
         $exceptions->respond(WebBoundary::headers(...));
     })->create();

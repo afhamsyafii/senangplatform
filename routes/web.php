@@ -22,7 +22,7 @@ Route::view('/contact-us', 'frontend.contact')->name('contact');
 Route::post('/contact-us', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 Route::get('/{slug}/videos', [SolutionController::class, 'videos'])->where('slug', '(?!admin/|hub/)[a-z0-9-]+')->name('solutions.videos');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('/dashboard', fn () => to_route('profile.edit'))->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
