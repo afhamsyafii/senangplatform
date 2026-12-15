@@ -1,3 +1,7 @@
+# Phase 03
+
+[SP2-ODR-002](docs/governance/decisions/SP2-ODR-002.md) approves development identity work and supersedes the Phase 02 stop and PHP session continuity instruction for this transition. Preserve the approved SRS and SP2-ODR-001. Use disposable fixtures, encrypted JSON sessions, array mail and the guarded database wrapper. Read the identity policy and migration plan. Keep registration off, legacy admin denied and production untouched. Stop at a draft PR for independent review and explicit acceptance. No real privileged provisioning, Phase 04, SSO, tracking, deployment or automatic merging. Historical guidance follows.
+
 # Phase 02
 
 [SP2-ODR-001](docs/governance/decisions/SP2-ODR-001.md) supersedes the historical Phase 01 stop and confirms main isolation. SRS v0.1 is approved for development. Keep the historic text intact. Reuse solutions and public visibility rules. Never infer destination approval. No Phase 03, merge or deployment without explicit approval.

@@ -1,5 +1,11 @@
 # Senang Platform 2.0
 
+## Phase 03 development review
+
+Read the [identity policy](docs/governance/identity-policy.md), [route matrix](docs/architecture/identity-architecture.md), [migration precautions](docs/operations/identity-migration.md) and [test report](docs/testing/phase-03-test-report.md). Use PHP 8.4 with Argon2id, encrypted JSON sessions and an isolated database. Existing sessions require a fresh sign-in. Public registration defaults off. Only the synthetic browser harness enables its test gates with in-memory mail. Real staff, administration, tracking, production and Phase 04 remain closed.
+
+## Historical foundation
+
 Phase 01 extends the Senang public catalogue as one Laravel application. The existing site renders for active solutions. A new database shows a catalogue empty state. Admin access is locked. Personal profiles and existing Breeze routes are separate from the future Hub. No external login, entitlement or launch service exists.
 
 ## Phase 01B lifecycle review

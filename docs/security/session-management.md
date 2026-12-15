@@ -1,0 +1,7 @@
+# Session management
+
+An anonymous browser has no account grant. When a password is accepted for an enrolled user, rotate the session and keep only a short-lived challenge tuple of identity, version and expiry for authentication. The web guard remains guest. Five attempts per account per five minutes plus request throttling limit challenges. Successful proof rotates again and creates an opaque UUID grant. Unverified users have account maintenance only. Staff require both verification and MFA.
+
+Protected requests validate an existing grant, account version, ownership, eligibility, assurance and idle deadline before updating activity. Member expiry is 120 minutes, staff 30. Configure framework lifetime for at least 120 minutes. Revocation removes individual grants or all other owned grants. Logout invalidates the current session. A late session-store write cannot recreate a deleted grant. Sensitive changes rotate the version, invalidate reset and remember credentials, and remove every grant. A current authenticated change may rebind one fresh session. Reset, suspension and role changes leave none.
+
+Use encrypted database sessions, host-only HttpOnly SameSite=Lax cookies and Secure outside local testing. No remember option or token retrieval. Phase 03 replaces PHP serialization with JSON and requires fresh login. Plan an isolated cutover and new cookie namespace. Never try to deserialize old payloads. No live sessions were touched. Review stale framework rows, failed sign-ins and grant cleanup under a separately approved retention policy.

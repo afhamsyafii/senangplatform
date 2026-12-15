@@ -1,3 +1,7 @@
+# Phase 03 owner register
+
+[SP2-ODR-002](../governance/decisions/SP2-ODR-002.md) records acceptance of Phase 02 and 02A at a3d04c1a590585f9d795bd84fafc4d786b542d0d and authorises central identity development. The [policy](../governance/identity-policy.md) distinguishes approved settings from implementation choices. Independent review, acceptance, legal versions, retention, live mail and hosting remain open. No production activation.
+
 # Current owner decisions
 
 [SP2-ODR-001](../governance/decisions/SP2-ODR-001.md) supersedes the pending decisions below for development. SRS v0.1, names, architecture, isolation and access restrictions are confirmed. The earlier record follows for history.
