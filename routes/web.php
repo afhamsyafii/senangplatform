@@ -31,7 +31,7 @@ Route::view('/faq', 'frontend.faq')->name('faq');
 Route::get('/contact', fn () => to_route('contact', [], 301))->name('contact.alias');
 Route::get('/sitemap.xml', [PublicIndexController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PublicIndexController::class, 'robots'])->name('robots');
-Route::get('/{slug}/videos', [DiscoveryController::class, 'videos'])->where('slug', '(?!admin/|hub/|login/|register/|dashboard/|profile/|storage/|assets/)[a-z0-9-]+')->name('solutions.videos');
+Route::get('/{slug}/videos', [DiscoveryController::class, 'videos'])->where('slug', '(?!admin/|hub/|login/|register/|dashboard/|profile/|storage/|assets/)[a-zA-Z0-9_-]+')->name('solutions.videos');
 
 Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('/dashboard', fn () => to_route('profile.edit'))->name('dashboard');

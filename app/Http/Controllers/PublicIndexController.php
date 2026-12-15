@@ -14,9 +14,9 @@ final class PublicIndexController extends Controller
             $urls[] = PublicCatalogue::url($name);
         }
         foreach (PublicCatalogue::products()->withCount(['videos' => fn ($q) => $q->where('status', 'active')])->get() as $product) {
-            $urls[] = PublicCatalogue::url('platforms.show', [$product->slug]);
-            if ($product->videos_count && preg_match('/^[a-z0-9-]+$/D', $product->slug)) {
-                $urls[] = PublicCatalogue::url('solutions.videos', [$product->slug]);
+            $urls[] = PublicCatalogue::url('platforms.show', [$product->getAttribute('slug')]);
+            if ($product->getAttribute('videos_count')) {
+                $urls[] = PublicCatalogue::url('solutions.videos', [$product->getAttribute('slug')]);
             }
         }
         foreach (PublicCatalogue::pages()->pluck('slug') as $slug) {

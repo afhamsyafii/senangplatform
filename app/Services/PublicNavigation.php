@@ -11,8 +11,10 @@ final class PublicNavigation
     public function groups(): array
     {
         $groups = [];
-        $menus = Menu::query()->where('visibility', true)->orderBy('sort_order')
-            ->with(['items' => fn ($items) => $items->where('visibility', true)->orderBy('sort_order')])->get();
+        $menus = Menu::query()
+            ->with(['items' => fn ($items) => $items->where('visibility', true)->orderBy('sort_order')]);
+        $menus->where('visibility', true)->orderBy('sort_order');
+        $menus = $menus->get();
         if ($menus->isEmpty()) {
             return [];
         }
@@ -21,7 +23,7 @@ final class PublicNavigation
         $paths = collect(['home', 'platforms.index', 'solutions', 'knowledge', 'about', 'faq', 'contact', 'login'])
             ->map(fn ($name) => route($name, [], false))->merge($pages->map(fn ($slug) => route('pages.show', $slug, false))->values());
         foreach ($menus as $menu) {
-            $items = $menu->items->keyBy('id');
+            $items = $menu->getRelation('items')->keyBy('id');
             foreach ($items as $item) {
                 $parent = $item;
                 $seen = [];
@@ -36,7 +38,7 @@ final class PublicNavigation
                     ? (isset($pages[$item->page_id]) ? route('pages.show', $pages[$item->page_id], false) : null)
                     : Destination::link($item->url);
                 if ($url && ($paths->containsStrict($url) || str_starts_with($url, 'https://'))) {
-                    $groups[$menu->menu_name][] = [$item->item_name, $url];
+                    $groups[$menu->getAttribute('menu_name')][] = [$item->item_name, $url];
                 }
             }
         }

@@ -15,27 +15,48 @@ final class PublicCatalogue
 
     public static function pages(): Builder
     {
-        return Page::query()->where('is_active', true)->whereNull('deleted_at');
+        $query = Page::query()->where('is_active', true);
+        $query->whereNull('deleted_at');
+
+        return self::routable($query);
     }
 
     public static function products(): Builder
     {
-        return Solutions::query()->where('status', 'active')->whereNotIn('slug', self::RESERVED);
+        $query = Solutions::query()->where('status', 'active');
+        $query->whereNotIn('slug', self::RESERVED);
+
+        return self::routable($query);
+    }
+
+    private static function routable(Builder $query): Builder
+    {
+        // Stored slugs must represent one unambiguous URL segment.
+        $query->where('slug', '!=', '');
+        if ($query->getModel()->getConnection()->getDriverName() === 'sqlite') {
+            $query->whereRaw("slug NOT GLOB '*[^a-zA-Z0-9_-]*'");
+        } else {
+            $query->whereRaw("slug NOT REGEXP '[^a-zA-Z0-9_-]'");
+        }
+
+        return $query;
     }
 
     public static function tutorials(): Builder
     {
-        return SolutionVideo::query()->where('status', 'active')
+        $query = SolutionVideo::query()->with(['category', 'solution:id,name,slug'])->where('status', 'active');
+        $query
             ->whereIn('solution_id', self::products()->select('id'))
-            ->with(['category', 'solution:id,name,slug'])
             ->orderBy('sort_order')->orderBy('id');
+
+        return $query;
     }
 
     public static function playable(SolutionVideo $video): ?string
     {
-        $url = Destination::video($video->video_type, $video->video_url);
+        $url = Destination::video($video->getAttribute('video_type'), $video->getAttribute('video_url'));
 
-        return $url && ($video->video_type !== 'upload' || is_file(public_path($url))) ? $url : null;
+        return $url && ($video->getAttribute('video_type') !== 'upload' || is_file(public_path($url))) ? $url : null;
     }
 
     public static function categories(): Collection

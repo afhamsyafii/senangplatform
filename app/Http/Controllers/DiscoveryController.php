@@ -53,8 +53,8 @@ final class DiscoveryController extends Controller
             'features' => fn ($q) => $q->where('status', 'active')->orderBy('sort_order')->orderBy('id'),
             'pricingPlans' => fn ($q) => $q->where('status', 'active')->orderBy('id'),
         ])->firstOrFail();
-        $videos = PublicCatalogue::tutorials()->where('solution_id', $product->id)->limit(3)->get();
-        $related = PublicCatalogue::products()->where('category', $product->category)->whereKeyNot($product->id)->orderBy('id')->limit(4)->get();
+        $videos = PublicCatalogue::tutorials()->where('solution_id', $product->getAttribute('id'))->limit(3)->get();
+        $related = PublicCatalogue::products()->where('category', $product->getAttribute('category'))->whereKeyNot($product->getAttribute('id'))->orderBy('id')->limit(4)->get();
 
         return view('frontend.detail', compact('product', 'videos', 'related'));
     }
@@ -86,8 +86,8 @@ final class DiscoveryController extends Controller
     public function videos(string $slug): View
     {
         $product = PublicCatalogue::products()->where('slug', $slug)->firstOrFail();
-        $videos = PublicCatalogue::tutorials()->where('solution_id',$product->id)->get();
+        $videos = PublicCatalogue::tutorials()->where('solution_id', $product->getAttribute('id'))->get();
 
-        return view('frontend.videos',compact('product','videos'));
+        return view('frontend.videos', compact('product', 'videos'));
     }
 }
