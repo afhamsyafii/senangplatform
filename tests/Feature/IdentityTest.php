@@ -40,11 +40,12 @@ it('requires current legal version and registration gates and ignores elevation 
     $this->assertDatabaseCount('users', 0);
     $data['version'] = 'fixture';
     $data['terms'] = 'yes';
-    $this->post('/register', $data)->assertRedirect('/verify-email');
+    $this->post('/register', $data)->assertRedirect('/login');
+    $this->assertGuest();
     $u = User::query()->sole();
     expect($u->email)->toBe('case@example.test')->and($u->role)->toBe(Role::Member)->and($u->hasVerifiedEmail())->toBeFalse()
         ->and($u->terms_version)->toBe('fixture')->and($u->accepted_at)->not->toBeNull()->and($u->matches($pass))->toBeTrue()->and($u->matches($pass.'x'))->toBeFalse();
-    $this->get('/security')->assertRedirect('/verify-email');
+    $this->actingAs($u)->get('/security')->assertRedirect('/verify-email');
     $this->post('/logout');
     $this->post('/register', $data)->assertRedirect('/login');
     $this->assertDatabaseCount('users', 1);
@@ -115,7 +116,10 @@ it('binds pending email links and clears sessions, old resets and replay', funct
     $notice = Notification::sent(new AnonymousNotifiable, Notice::class)->first();
     $url = $notice->toMail()->actionUrl;
     $this->get($url.'x')->assertForbidden();
-    $this->get($url)->assertRedirect('/profile');
+    $this->get($url)->assertOk();
+    $this->get($url)->assertOk();
+    expect($u->refresh()->email)->toBe($old);
+    $this->post($url, ['password' => 'password'])->assertRedirect('/profile');
     expect($u->refresh()->email)->toBe($next)->and($u->pending_email)->toBeNull()->and($u->hasVerifiedEmail())->toBeTrue();
     $this->assertDatabaseMissing('identity_sessions', ['reference' => $other]);
     $this->assertDatabaseCount('password_reset_tokens', 0);
@@ -303,7 +307,7 @@ it('does not replace an email claimed during the confirmation window', function 
     $this->actingAs($u)->patch('/profile', ['name' => 'Test', 'email' => $next, 'current_password' => 'password']);
     $url = Notification::sent(new AnonymousNotifiable, Notice::class)->first()->toMail()->actionUrl;
     User::factory()->create(['email' => strtoupper($next)]);
-    $this->get($url)->assertConflict();
+    $this->post($url, ['password' => 'password'])->assertConflict();
     expect($u->refresh()->email)->toBe($old);
 });
 

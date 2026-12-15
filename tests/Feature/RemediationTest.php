@@ -39,7 +39,7 @@ it('gives the same password recovery response for unknown and known accounts', f
     Notification::fake();
     $user = User::factory()->create();
     foreach ([$user->email, 'absent@example.test'] as $email) {
-        $this->post('/forgot-password', compact('email'))->assertSessionHasNoErrors()->assertSessionHas('status', 'If the account is eligible, a reset link will be sent.');
+        $this->post('/forgot-password', compact('email'))->assertSessionHasNoErrors()->assertSessionHas('status', 'Request received. Eligible accounts can continue through the test inbox.');
     }
 });
 

@@ -10,6 +10,7 @@
         @unless($user->hasVerifiedEmail())
             <a href="{{ route('verification.notice') }}">Verify your email to access security settings</a>
         @endunless
+        @unless(\App\Identity\Notice::available())<p>Email changes are currently unavailable.</p>@endunless
         @if($user->pending_email)<p>Awaiting verification of {{ $user->pending_email }}.</p>@endif
         @if($user->file_path)<img width="80" alt="Profile" src="{{ Storage::disk('public')->url($user->file_path) }}">@endif
         <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data">

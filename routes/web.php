@@ -40,7 +40,8 @@ Route::middleware(['auth', IdentitySession::class])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:6,1,profile')->name('profile.update');
     Route::post('/profile/deletion', [ProfileController::class, 'deletion'])->middleware('throttle:5,1,delete')->name('deletion.request');
     Route::delete('/profile/deletion', [ProfileController::class, 'deletion'])->middleware('throttle:5,1,cancel')->name('deletion.cancel');
-    Route::get('/profile/email/{id}/{token}', [ProfileController::class, 'replace'])->middleware(['signed', 'throttle:6,1,email'])->name('email.replace');
+    Route::get('/profile/email/{id}/{token}', [ProfileController::class, 'confirmation'])->middleware(['signed', 'throttle:10,1,email-view'])->name('email.replace');
+    Route::post('/profile/email/{id}/{token}', [ProfileController::class, 'replace'])->middleware(['signed', 'throttle:6,1,email'])->name('email.commit');
 });
 
 Route::middleware(['auth', IdentitySession::class, 'can:access-admin'])->group(function () {

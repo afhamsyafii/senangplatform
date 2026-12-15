@@ -18,6 +18,7 @@ test('new users can register', function () {
         'password_confirmation' => 'a long passphrase',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('verification.notice', absolute: false));
+    $this->assertGuest();
+    $this->assertDatabaseHas('users', ['email' => 'test@example.com', 'email_verified_at' => null]);
+    $response->assertRedirect(route('login', absolute: false));
 });

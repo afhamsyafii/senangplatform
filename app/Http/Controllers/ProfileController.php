@@ -50,6 +50,9 @@ class ProfileController extends Controller
                 $profile->fill($request->safe()->only(['name']));
                 $next = mb_strtolower($request->input('email'));
                 if (User::keyFor($profile->email) !== User::keyFor($next)) {
+                    if (! Notice::available()) {
+                        throw ValidationException::withMessages(['email' => 'Email changes are currently unavailable.']);
+                    }
                     abort_unless($profile->matches($request->input('current_password')), 403);
                     if (User::query()->where('email_key', User::keyFor($next))->exists()) {
                         throw ValidationException::withMessages(['email' => 'Address unavailable.']);
@@ -79,7 +82,7 @@ class ProfileController extends Controller
             $this->removeUnusedImage($previous);
         }
 
-        return Redirect::route('profile.edit')->with('status', 'Profile saved. Verify any new email before it replaces your current address.');
+        return Redirect::route('profile.edit')->with('status', 'Profile saved. Any new email stays pending until confirmed.');
     }
 
     private function removeUnusedImage(?string $path): void
@@ -97,12 +100,27 @@ class ProfileController extends Controller
         }
     }
 
+    private function verifyPending(User $user, string $id, string $token): void
+    {
+        abort_unless((string) $user->id === $id && $user->pending_email && hash_equals((string) $user->pending_digest, hash('sha256', $user->pending_email.'|'.$token)), 403);
+    }
+
+    public function confirmation(Request $request, string $id, string $token): View
+    {
+        $this->verifyPending($request->user(), $id, $token);
+
+        return view('profile.email', ['address' => $request->user()->pending_email]);
+    }
+
     public function replace(Request $request, string $id, string $token): RedirectResponse
     {
+        $request->validate(['password' => 'required|string|max:1024']);
         try {
             $old = DB::transaction(function () use ($request, $id, $token) {
                 $user = Sessions::locked($request);
-                abort_unless((string) $user->id === $id && $user->pending_email && hash_equals((string) $user->pending_digest, hash('sha256', $user->pending_email.'|'.$token)), 403);
+                $this->verifyPending($user, $id, $token);
+                abort_unless($request->hasValidSignature() && $user->matches($request->input('password')), 403);
+                abort_if(User::query()->where('email_key', User::keyFor($user->pending_email))->exists(), 409);
                 $old = $user->email;
                 $user->email = $user->pending_email;
                 $user->email_verified_at = now();

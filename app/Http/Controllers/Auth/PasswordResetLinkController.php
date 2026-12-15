@@ -39,6 +39,6 @@ final class PasswordResetLinkController
         }, 350000);
         Audit::record('reset.request');
 
-        return back()->with('status', __('If the account is eligible, a reset link will be sent.'));
+        return back()->with('status', Notice::available() ? 'Request received. Eligible accounts can continue through the test inbox.' : 'Password recovery is currently unavailable.');
     }
 }

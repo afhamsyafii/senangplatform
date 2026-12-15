@@ -25,7 +25,7 @@ final class Notice extends Notification
 
     public static function available(): bool
     {
-        return config('mail.default') === 'array' && app()->environment('local', 'testing');
+        return config('mail.default') === 'array' && config('mail.mailers.array.transport') === 'array' && ! config('mail.mailers.array.url') && app()->environment('local', 'testing');
     }
 
     public static function deliver(User|string $target, Notification|string $notice): void

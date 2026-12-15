@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Identity\Notice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -19,6 +20,6 @@ class EmailVerificationNotificationController extends Controller
 
         $request->user()->sendEmailVerificationNotification();
 
-        return back()->with('status', 'Verification requested.');
+        return to_route('verification.notice')->with('status', Notice::available() ? 'Verification requested. Check the test inbox.' : 'Email verification is currently unavailable.');
     }
 }

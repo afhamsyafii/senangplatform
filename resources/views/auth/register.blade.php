@@ -1,4 +1,4 @@
-<x-identity title="Create an account" detail="Verify your email after registration to access member settings.">
+<x-identity title="Create an account" detail="Development only. Sign in after registration and verify your email through the test inbox.">
     <h2>Account details</h2>
     <form method="post" action="{{ route('register') }}">
         @csrf
