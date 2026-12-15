@@ -22,3 +22,11 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+.env.*
+!.env.example
+*.pem
+*.key
+*.sql
+*.sqlite*
+*.p12
+*.pfx

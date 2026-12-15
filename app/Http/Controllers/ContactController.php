@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Contact;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
 {
@@ -15,8 +14,9 @@ class ContactController extends Controller
      */
     public function index()
     {
-        
+
         $contacts = Contact::latest()->paginate(10);
+
         return view('admin.contacts.index', compact('contacts'));
     }
 
@@ -35,13 +35,14 @@ class ContactController extends Controller
     {
         $request->validate([
             'full_name' => 'required|string|max:255',
-            'email'     => 'required|email',
-            'phone'     => 'required|string|max:20',
-            'subject'   => 'required|string|max:255',
-            'message'   => 'required|string',
+            'email' => 'required|email',
+            'phone' => 'required|string|max:20',
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string',
             'g-recaptcha-response' => 'required',
         ]);
 
+        abort_unless(config('services.recaptcha.secret_key') && config('services.recaptcha.site_key'), 503);
         $response = Http::asForm()->post(
             'https://www.google.com/recaptcha/api/siteverify',
             [
@@ -53,9 +54,9 @@ class ContactController extends Controller
 
         $result = $response->json();
 
-        if (!$result['success']) {
+        if (! $response->successful() || ($result['success'] ?? false) !== true) {
             return back()->withErrors([
-                'captcha' => 'Please verify you are not a robot.'
+                'captcha' => 'Please verify you are not a robot.',
             ])->withInput();
         }
 
@@ -68,7 +69,7 @@ class ContactController extends Controller
             $m->from('admin@goldcheers.com.my', 'Senang Platform Website');
             $m->replyTo($contact->email, $contact->full_name);
             $m->to('admin@goldcheers.com.my', 'Admin')
-            ->subject('New Contact Message from ' . $contact->full_name . ': ' . $contact->subject);
+                ->subject('New Contact Message from '.$contact->full_name.': '.$contact->subject);
         });
 
         return back()->with('success', 'Your message has been sent successfully!');
@@ -78,11 +79,10 @@ class ContactController extends Controller
     {
         $request->validate([
             'full_name' => 'required|string|max:255',
-            'email'     => 'required|email',
-            'phone'     => 'required|string|max:20',
-            'message'   => 'required|string',
+            'email' => 'required|email',
+            'phone' => 'required|string|max:20',
+            'message' => 'required|string',
         ]);
-        
 
         // Here you can handle the quote request, e.g., save it to the database or send an email
 
@@ -95,6 +95,7 @@ class ContactController extends Controller
     public function show(string $id)
     {
         $contact = Contact::findOrFail($id);
+
         return view('admin.contacts.view', compact('contact'));
     }
 
@@ -113,7 +114,6 @@ class ContactController extends Controller
     {
         //
     }
-    
 
     /**
      * Remove the specified resource from storage.

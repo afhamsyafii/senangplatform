@@ -7,8 +7,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\View\View;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
@@ -17,7 +17,7 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
+        return view('profile.account', [
             'user' => $request->user(),
         ]);
     }
@@ -30,7 +30,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         // Validate name and email only
-        $validated = $request->validated();
+        $validated = $request->safe()->only(['name', 'email']);
 
         // Update name and email first
         $user->fill($validated);
