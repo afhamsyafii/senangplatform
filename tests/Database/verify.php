@@ -104,4 +104,4 @@ checkDatabase(DB::table('solution_videos')->count() === 0, 'category cascade');
 DB::table('solutions')->delete();
 checkDatabase(DB::table('pricing_plans')->count() === 0 && DB::table('solution_features')->count() === 0, 'solution cascade');
 DB::rollBack();
-checkDatabase($before === $snapshot(),'transaction rollback');
+checkDatabase($before === $snapshot(), 'transaction rollback');

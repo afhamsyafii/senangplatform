@@ -62,7 +62,7 @@ it('fails closed on bad captcha responses', function (string $case) {
         'timeout' => Http::failedConnection(),
         'status' => Http::response([], 503),
         'malformed' => Http::response('invalid'),
-        'type' => Http::response(['success' => 'true', 'hostname' => 'localhost']),
+        'type' => Http::response(['success' => 'true', 'hostname' => parse_url(config('app.url'), PHP_URL_HOST)]),
         'host' => Http::response(['success' => true, 'hostname' => 'wrong.test']),
     }]);
     $this->post('/contact-us', $this->fields)->assertSessionHasErrors('captcha')->assertSessionMissing('_old_input.g-recaptcha-response');
@@ -71,7 +71,7 @@ it('fails closed on bad captcha responses', function (string $case) {
 })->with(['timeout', 'status', 'malformed', 'type', 'host']);
 
 it('persists one enquiry even when notification fails', function (bool $fails) {
-    Http::fake(['*' => Http::response(['success' => true, 'hostname' => 'localhost'])]);
+    Http::fake(['*' => Http::response(['success' => true, 'hostname' => parse_url(config('app.url'), PHP_URL_HOST)])]);
     $send = Mail::shouldReceive('send')->once();
     if ($fails) {
         $send->andThrow(new RuntimeException('internal transport details'));
@@ -145,7 +145,7 @@ it('does not remove an image still referenced by another profile', function () {
 });
 
 it('builds the notification with configured addresses using an in-memory mailer', function () {
-    Http::fake(['*' => Http::response(['success' => true, 'hostname' => 'localhost'])]);
+    Http::fake(['*' => Http::response(['success' => true, 'hostname' => parse_url(config('app.url'), PHP_URL_HOST)])]);
     config(['mail.default' => 'array']);
     $this->post('/contact-us', $this->fields)->assertSessionHas('success');
     $message = Mail::mailer('array')->getSymfonyTransport()->messages()->first()->getOriginalMessage();

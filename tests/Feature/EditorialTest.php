@@ -46,5 +46,5 @@ it('allows only known tutorial formats and local media', function () {
     expect(Destination::video('vimeo', 'https://vimeo.com/123'))->toBe('https://player.vimeo.com/video/123')
         ->and(Destination::video('upload', 'videos/sample.mp4'))->toBe('/storage/videos/sample.mp4')
         ->and(Destination::video('upload', '../sample.mp4'))->toBeNull()
-        ->and(Destination::video('youtube','https://invalid.example/watch?v=abcdefghijk'))->toBeNull();
+        ->and(Destination::video('youtube', 'https://invalid.example/watch?v=abcdefghijk'))->toBeNull();
 });
