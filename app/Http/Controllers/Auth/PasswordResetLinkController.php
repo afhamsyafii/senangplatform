@@ -32,7 +32,9 @@ class PasswordResetLinkController extends Controller
         ]);
 
         try {
-            Password::sendResetLink($request->only('email'));
+            if (config('mail.default') !== 'log') {
+                Password::sendResetLink($request->only('email'));
+            }
         } catch (TransportExceptionInterface) {
             logger()->warning('Password recovery transport unavailable');
         }

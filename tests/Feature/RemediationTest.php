@@ -140,6 +140,23 @@ it('does not remove an image still referenced by another profile', function () {
     $disk->put($path, 'existing');
     $user = User::factory()->create(['file_path' => $path]);
     User::factory()->create(['file_path' => $path]);
-    $this->actingAs($user)->delete('/profile',['password' => 'password'])->assertRedirect('/');
+    $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
     $disk->assertExists($path);
+});
+
+it('builds the notification with configured addresses using an in-memory mailer', function () {
+    Http::fake(['*' => Http::response(['success' => true, 'hostname' => 'localhost'])]);
+    config(['mail.default' => 'array']);
+    $this->post('/contact-us', $this->fields)->assertSessionHas('success');
+    $message = Mail::mailer('array')->getSymfonyTransport()->messages()->first()->getOriginalMessage();
+    expect($message->getTo()[0]->getAddress())->toBe('box@example.test')
+        ->and($message->getFrom()[0]->getAddress())->toBe('site@example.test');
+});
+
+it('does not send password reset tokens to the log mailer', function () {
+    config(['mail.default' => 'log']);
+    Notification::fake();
+    $user = User::factory()->create();
+    $this->post('/forgot-password', ['email' => $user->email])->assertSessionHas('status');
+    Notification::assertNothingSent();
 });

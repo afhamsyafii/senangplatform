@@ -56,7 +56,7 @@ class ContactController extends Controller
         $recipient = config('platform.contact_recipient');
         $sender = config('mail.from.address');
         $saved = __('Enquiry saved. Email notification could not be confirmed.');
-        if (! filter_var($recipient, FILTER_VALIDATE_EMAIL) || ! filter_var($sender, FILTER_VALIDATE_EMAIL)) {
+        if (config('mail.default') === 'log' || ! filter_var($recipient, FILTER_VALIDATE_EMAIL) || ! filter_var($sender, FILTER_VALIDATE_EMAIL)) {
             return to_route('contact')->with('notice', $saved);
         }
 
