@@ -373,7 +373,7 @@
 
                 @foreach ($latestSolutions as $solutions)
                 <div class="post-item clearfix">
-                  <img src="{{ asset('storage/' . $solutions->logo_path) }}" alt="{{ $solutions->name}}" style="width: 70px;">
+                  <img src="{{ \App\Support\Destination::image($solutions->logo_path) ?? '/favicon.ico' }}" alt="{{ $solutions->name}}" style="width: 70px;">
                   <h4><a href="/admin/solutions/{{ $solutions->id }}/edit">{{ \Illuminate\Support\Str::words(strip_tags($solutions->name), 6, '...') }}</a></h4>
                   <p>{{ \Illuminate\Support\Str::words(strip_tags($solutions->overview), 10, '...') }}</p>
                 </div>

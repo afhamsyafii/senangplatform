@@ -28,7 +28,7 @@
                   </div>
                   <div class="method-details">
                     <span class="method-label">Email Us</span>
-                    <a href="mailto:sxaxax@example.com">{{ $company->email }}</a>
+                    <span>{{ $company->email }}</span>
                   </div>
                 </div>
 
@@ -38,7 +38,7 @@
                   </div>
                   <div class="method-details">
                     <span class="method-label">Call Us</span>
-                    <a href="tel:+15558901234">{{ $company->phone }}</a>
+                    <span>{{ $company->phone }}</span>
                   </div>
                 </div>
 
@@ -71,10 +71,10 @@
               <div class="social-connect">
                 <span>Follow Us</span>
                 <div class="social-icons">
-                  <a href="{{ $company->facebook }}" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                  <a href="{{ $company->tiktok }}" aria-label="Tiktok"><i class="bi bi-tiktok"></i></a>
-                  <a href="{{ $company->instagram }}" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                  <a href="{{ $company->youtube }}" aria-label="Youtube"><i class="bi bi-youtube"></i></a>
+                  <a @if($link = \App\Support\Destination::link($company->facebook)) href="{{ $link }}" @endif aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                  <a @if($link = \App\Support\Destination::link($company->tiktok)) href="{{ $link }}" @endif aria-label="Tiktok"><i class="bi bi-tiktok"></i></a>
+                  <a @if($link = \App\Support\Destination::link($company->instagram)) href="{{ $link }}" @endif aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                  <a @if($link = \App\Support\Destination::link($company->youtube)) href="{{ $link }}" @endif aria-label="Youtube"><i class="bi bi-youtube"></i></a>
                 </div>
               </div>
             </div>
@@ -94,50 +94,52 @@
 
               <form action="{{ route('contact.store') }}" method="post" class="php-email-form">
                 @csrf
+                @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
+                @if(session('notice'))<p role="status">{{ session('notice') }}</p>@endif
                 <div class="form-grid">
 
   <!-- NAME -->
   <div class="input-group-custom">
-    <label>Your Name</label>
+    <label for="full_name">Your Name</label>
     <div class="input-wrapper">
       <i class="bi bi-person"></i>
-      <input type="text" name="full_name" placeholder="John Doe" value="{{ old('full_name') }}" required>
+      <input type="text" id="full_name" name="full_name" placeholder="John Doe" value="{{ old('full_name') }}" required>
     </div>
   </div>
 
   <!-- EMAIL -->
   <div class="input-group-custom">
-    <label>Email Address</label>
+    <label for="email">Email Address</label>
     <div class="input-wrapper">
       <i class="bi bi-envelope"></i>
-      <input type="email" name="email" placeholder="john@example.com" value="{{ old('email') }}" required>
+      <input type="email" id="email" name="email" placeholder="john@example.com" value="{{ old('email') }}" required>
     </div>
   </div>
 
   <!-- PHONE -->
   <div class="input-group-custom">
-    <label>Phone Number</label>
+    <label for="phone">Phone Number</label>
     <div class="input-wrapper">
       <i class="bi bi-telephone"></i>
-      <input type="text" name="phone" placeholder="Enter your phone number" value="{{ old('phone') }}" required>
+      <input type="text" id="phone" name="phone" placeholder="Enter your phone number" value="{{ old('phone') }}" required>
     </div>
   </div>
 
   <!-- SUBJECT -->
   <div class="input-group-custom">
-    <label>Subject</label>
+    <label for="subject">Subject</label>
     <div class="input-wrapper">
       <i class="bi bi-chat-square-text"></i>
-      <input type="text" name="subject" placeholder="How can we help?" value="{{ old('subject') }}" required>
+      <input type="text" id="subject" name="subject" placeholder="How can we help?" value="{{ old('subject') }}" required>
     </div>
   </div>
 
   <!-- MESSAGE (FULL WIDTH) -->
   <div class="input-group-custom full-width">
-    <label>Your Message</label>
+    <label for="message">Your Message</label>
     <div class="input-wrapper textarea-wrapper">
       <i class="bi bi-pencil-square"></i>
-      <textarea name="message" rows="5" placeholder="Tell us about your project..." required>{{ old('message') }}</textarea>
+      <textarea id="message" name="message" rows="5" placeholder="Tell us about your project..." required>{{ old('message') }}</textarea>
     </div>
   </div>
 
@@ -162,7 +164,7 @@
 
                   <div class="secure-note">
                     <i class="bi bi-lock-fill"></i>
-                    <span>Your data is encrypted and secure</span>
+                    <span>Please do not include passwords or sensitive information.</span>
                   </div>
                 </div>
               </form>
@@ -176,18 +178,10 @@
 
     </section><!-- /Contact Section -->
 
-    <!-- Optional JS -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://smtpjs.com/v3/smtp.js"></script>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
-    <section class="map-section">
-      <div class="container">
-        <div class="map_link">
-          <iframe src="{{ $company->map_embed }}" frameborder="0" allowfullscreen></iframe>
-        </div>
-      </div>
-    </section>
-
-    
+    @if(config('services.recaptcha.site_key') && config('services.recaptcha.secret_key'))
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
+    @if(in_array($company->map_embed, config('platform.map_links'), true) && \App\Support\Destination::link($company->map_embed))
+        <iframe title="Location" sandbox src="{{ $company->map_embed }}"></iframe>
+    @endif
 </x-page-layout>

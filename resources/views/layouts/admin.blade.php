@@ -15,8 +15,8 @@
   @endphp
 
   <!-- Favicons -->
-  <link href="{{ asset('storage/' . $company->favicon_path) }}" rel="icon">
-  <link href="{{ asset('storage/' . $company->favicon_path) }}" rel="apple-touch-icon">
+  <link href="{{ \App\Support\Destination::image($company->favicon_path) ?? '/favicon.ico' }}" rel="icon">
+  <link href="{{ \App\Support\Destination::image($company->favicon_path) ?? '/favicon.ico' }}" rel="apple-touch-icon">
 
   <!-- Google Fonts -->
   <link href="https://fonts.gstatic.com" rel="preconnect">
@@ -60,7 +60,7 @@
     <div class="d-flex align-items-center justify-content-center">
         <a href="{{ route('admin.dashboard') }}" class="logo d-flex align-items-center">
             <img
-                src="{{ asset('storage/' . $company->logo_path) }}"
+                src="{{ \App\Support\Destination::image($company->logo_path) ?? '/favicon.ico' }}"
                 alt="{{ $company->brand_name }}"
                 style="max-height: 40px; width: auto;"
             >

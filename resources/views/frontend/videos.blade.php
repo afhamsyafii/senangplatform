@@ -7,7 +7,7 @@
     <section class="stickyInfoBar">
 
     <div class="info-bar active"
-         style="--theme-color: {{ $solution->theme_color }};">
+         style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }};">
 
         <div class="tab-info-container">
 
@@ -19,7 +19,7 @@
 
             <!-- CENTER -->
             <div class="info-center"
-                 style="--theme-color: {{ $solution->theme_color }};">
+                 style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }};">
 
                 <h2>{{ $solution->name }}</h2>
 
@@ -31,7 +31,7 @@
 
                 <div class="badges">
                     @foreach(array_filter($badges ?? []) as $badge)
-                        <span style="--theme-color: {{ $solution->theme_color }};">
+                        <span style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }};">
                             {{ $badge }}
                         </span>
                     @endforeach
@@ -42,14 +42,7 @@
             <!-- RIGHT -->
             <div class="info-right">
 
-                @if($solution->solution_url)
-                <a target="_blank"
-                   href="{{ $solution->solution_url }}"
-                   class="info-btn btn-outline">
-                    <i class="fas fa-external-link-alt"></i> Visit Website
-                </a>
-                @endif
-
+                <x-product-link :solution="$solution" />
                 <a href="/contact-us" class="info-btn btn-primary">
                     <i class="fas fa-phone"></i> Request Demo
                 </a>
@@ -65,7 +58,7 @@
 
     <!-- VIDEO CONTENT -->
     <div class="container2 py-5">
-        <a href="#" class="sv-back-link" onclick="goBackWithScroll(event)">
+        <a href="/#solutions" class="sv-back-link">
     ← Back
 </a>
 
@@ -116,31 +109,23 @@
                     <div class="sv-card-grid">
 
                         @foreach($videos as $video)
+                        @continue(! ($media = \App\Support\Destination::video($video->video_type, $video->video_url)))
 
                         <div class="sv-col">
 
-                            <a href="
-                                @if($video->video_type == 'youtube')
-                                    https://www.youtube.com/watch?v={{ \Illuminate\Support\Str::afterLast($video->video_url, '=') }}
-                                @else
-                                    {{ asset('storage/'.$video->video_url) }}
-                                @endif
-                            "
-                            class="sv-card glightbox"
-                            data-type="video">
-
+                            <a class="sv-card" href="{{ $media }}" data-tutorial>
                                 <!-- THUMB -->
                                 <div class="sv-thumb">
 
                                     @if($video->thumbnail_path)
-                                        <img src="{{ asset('storage/'.$video->thumbnail_path) }}">
+                                        <img src="{{ \App\Support\Destination::image($video->thumbnail_path) ?? '/favicon.ico' }}">
                                     @elseif($video->video_type == 'youtube')
-                                        <img src="https://img.youtube.com/vi/{{ \Illuminate\Support\Str::afterLast($video->video_url, '=') }}/0.jpg">
+                                        <img src="{{ asset('img/ctabg.png') }}">
                                     @endif
 
                                     <div class="sv-overlay">
                                         <div class="sv-play"
-                                            style="--theme-color: {{ $solution->theme_color }};">
+                                            style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }};">
                                             <i class="bi bi-caret-right-fill"></i>
                                         </div>
                                     </div>
@@ -185,47 +170,5 @@
 </div>
 
 </section>
-
-<!-- GLIGHTBOX -->
-<link href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
-
-<script>
-GLightbox({
-    selector: '.glightbox',
-    autoplayVideos: true
-});
-
-
-// SAVE scroll position before leaving page
-document.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', function () {
-        localStorage.setItem('scrollPosition', window.scrollY);
-    });
-});
-
-// RESTORE scroll position when page loads
-window.addEventListener('load', function () {
-    const scrollPosition = localStorage.getItem('scrollPosition');
-
-    if (scrollPosition) {
-        window.scrollTo({
-            top: parseInt(scrollPosition),
-            behavior: 'instant'
-        });
-
-        localStorage.removeItem('scrollPosition'); // clean after use
-    }
-});
-
-// BACK BUTTON FUNCTION
-function goBackWithScroll(e) {
-    e.preventDefault();
-
-    // go back in history
-    window.history.back();
-}
-
-</script>
 
 </x-front-layout>

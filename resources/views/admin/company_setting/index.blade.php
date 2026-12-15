@@ -118,7 +118,7 @@
                                         <input type="file" name="logo_path" class="form-control form-control-sm" accept="image/*">
                                     </div>
                                     @if($company->logo_path)
-                                        <img src="{{ asset('storage/' . $company->logo_path) }}" alt="Logo" height="50" class="border rounded mt-3">
+                                        <img src="{{ \App\Support\Destination::image($company->logo_path) ?? '/favicon.ico' }}" alt="Logo" height="50" class="border rounded mt-3">
                                     @endif
                                 </div>
                                 
@@ -130,7 +130,7 @@
                                         <input type="file" name="favicon_path" class="form-control form-control-sm" accept="image/*">
                                     </div>
                                     @if($company->favicon_path)
-                                        <img src="{{ asset('storage/' . $company->favicon_path) }}" alt="Favicon" height="50" class="border rounded mt-3">
+                                        <img src="{{ \App\Support\Destination::image($company->favicon_path) ?? '/favicon.ico' }}" alt="Favicon" height="50" class="border rounded mt-3">
                                     @endif
                                 </div>
                                 

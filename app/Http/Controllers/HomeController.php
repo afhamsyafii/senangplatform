@@ -9,8 +9,13 @@ final class HomeController extends Controller
 {
     public function __invoke(): View
     {
-        return Solutions::query()->where('status', 'active')->exists()
-            ? view('frontend.home')
-            : view('frontend.foundation');
+        $active = static fn ($relation) => $relation->where('status', 'active');
+        $solutions = Solutions::query()->where('status', 'active')
+            ->with(['features' => $active, 'pricingPlans' => $active, 'videos' => $active])
+            ->get();
+
+        return $solutions->isEmpty()
+            ? view('frontend.foundation')
+            : view('frontend.home', compact('solutions'));
     }
 }

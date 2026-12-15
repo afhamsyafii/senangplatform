@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Solutions;
+use App\Support\EditorialHtml;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -38,7 +39,7 @@ class SolutionController extends Controller
             'slug' => 'required|unique:solutions',
             'category' => 'required',
             'overview' => 'nullable',
-            'solution_content' => 'nullable',
+            'solution_content' => 'nullable|string|max:100000',
             'theme_color' => 'nullable',
             'solution_url' => 'nullable',
             'logo_path' => 'nullable|image',
@@ -50,7 +51,10 @@ class SolutionController extends Controller
             $data['logo_path'] = $request->file('logo_path')->store('solutions', 'public');
         }
 
-        $data['badges'] = array_filter($request->badges);
+        $data['badges'] = array_filter($request->badges ?? []);
+        if (isset($data['solution_content'])) {
+            $data['solution_content'] = (string) EditorialHtml::render($data['solution_content']);
+        }
 
         Solutions::create($data);
 
@@ -88,7 +92,7 @@ class SolutionController extends Controller
             'slug' => 'required|unique:solutions,slug,'.$id,
             'category' => 'required',
             'overview' => 'nullable',
-            'solution_content' => 'nullable',
+            'solution_content' => 'nullable|string|max:100000',
             'theme_color' => 'nullable',
             'solution_url' => 'nullable',
             'logo_path' => 'nullable|image',
@@ -101,7 +105,10 @@ class SolutionController extends Controller
                 ->store('solutions', 'public');
         }
 
-        $data['badges'] = array_filter($request->badges);
+        $data['badges'] = array_filter($request->badges ?? []);
+        if (isset($data['solution_content'])) {
+            $data['solution_content'] = (string) EditorialHtml::render($data['solution_content']);
+        }
 
         $solution->update($data);
 

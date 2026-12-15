@@ -1,3 +1,5 @@
+import './catalogue';
+import './tutorials';
 import './bootstrap';
 
 import Alpine from 'alpinejs';

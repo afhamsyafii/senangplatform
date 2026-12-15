@@ -26,14 +26,20 @@ final class WebBoundary
             return self::headers(response('Service unavailable', 503));
         }
 
-        return self::headers($next($request));
+        $response = self::headers($next($request));
+        if ($request->routeIs('home', 'pages.show', 'solutions.videos', 'contact') && ! app()->environment('local')) {
+            $policy = $response->headers->get('Content-Security-Policy');
+            $response->headers->set('Content-Security-Policy', $policy."; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/");
+        }
+
+        return $response;
     }
 
     public static function headers(Response $response): Response
     {
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
-        $response->headers->set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
+        $response->headers->set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://recaptcha.google.com");
         $response->headers->set('Referrer-Policy', 'no-referrer');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 

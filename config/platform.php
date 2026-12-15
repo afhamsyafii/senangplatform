@@ -1,6 +1,10 @@
 <?php
 
 return [
+    // Exact, independently reviewed URLs only. No provider approvals yet.
+    'product_links' => [], // keyed by product slug
+    'editorial_links' => [],
+    'map_links' => [],
     'name' => env('PLATFORM_NAME', 'Senang Platform'),
     'hub_name' => env('HUB_NAME', 'Senang Hub'),
     'identity_name' => env('IDENTITY_NAME', 'Senang ID'),

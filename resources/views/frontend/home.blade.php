@@ -37,13 +37,8 @@
 
             <!-- CTA Buttons -->
             <div class="hero-buttons">
-            <button class="btn-primary-hero" onclick="scrollToSolutions()">
-                <a href="#solutions">Explore Solutions</a>
-            </button>
-
-            <button class="btn-outline-hero">
-                Request Demo
-            </button>
+            <a class="btn-primary-hero" href="#solutions">Explore Solutions</a>
+            <a class="btn-outline-hero" href="/contact-us">Request Demo</a>
             </div>
 
             <!-- Trust Indicators -->
@@ -73,18 +68,8 @@
                 <p>Choose a solution to learn more</p>
             </div>
 
-        @php
-            $str = Illuminate\Support\Str::class;
-            // Get the footer menu
-            $solutions = \App\Models\Solutions::with('features', 'pricingPlans', 'videos')
-                  ->where('status', 'active')
-                  ->get();
-
-            
-        @endphp
-
             <div class="carousel-wrapper" >
-                <button class="nav prev" id="prevBtn">
+                <button class="nav prev" aria-label="Previous solution" id="prevBtn">
                     <i class="bi bi-chevron-left"></i>
                 </button>
 
@@ -92,12 +77,12 @@
 
                 <div class="carousel-track" id="carouselTrack">
                     @foreach ($solutions as $solution)
-                        <div class="carousel-item"
+                        <div class="carousel-item" tabindex="0" role="button"
                             data-id="{{ $solution->slug }}"
-                            style="--theme-color: {{ $solution->theme_color }}">
+                            style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }}">
                             
                             <div class="img">
-                                <img src="{{ asset('storage/' . $solution->logo_path) }}" alt="">
+                                <img src="{{ \App\Support\Destination::image($solution->logo_path) ?? '/favicon.ico' }}" alt="">
                             </div>
 
                             <p>{{ $solution->name }}</p>
@@ -107,7 +92,7 @@
 
                 <div class="gradient-right"></div>
 
-                <button class="nav next" id="nextBtn">
+                <button class="nav next" aria-label="Next solution" id="nextBtn">
                     <i class="bi bi-chevron-right"></i>
                 </button>
             </div>
@@ -120,7 +105,7 @@
     <section class="stickyInfoBar">
         @foreach ( $solutions as $index => $solution )
         <div class="info-bar {{ $index === 0 ? 'active' : '' }}" id="info-{{ $solution->slug }}"
-        style="--theme-color: {{ $solution->theme_color }};">
+        style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }};">
             
                 <div class="tab-info-container">
 
@@ -131,7 +116,7 @@
                     </div>
 
                     <!-- Center -->
-                    <div class="info-center" style=" --theme-color: {{ $solution->theme_color }} ;">
+                    <div class="info-center" style=" --theme-color: {{ \App\Support\Destination::color($solution->theme_color) }} ;">
                         <h2>{{ $solution->name }}</h2>
                         
                                 @php
@@ -145,7 +130,7 @@
                                 <div class="badges">
                                     @foreach(array_filter($badges ?? []) as $badge)
                                     <span 
-                                        style="--theme-color: {{ $solution->theme_color }};">
+                                        style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }};">
                                         {{ $badge }}
                                     </span>
                                     @endforeach
@@ -156,9 +141,7 @@
 
                     <!-- Right -->
                     <div class="info-right">
-                        <a target="_blank" href="{{ $solution->solution_url }}" class="info-btn btn-outline" >
-                            <i class="fas fa-external-link-alt"></i> Visit Website
-                        </a>
+                        <x-product-link :solution="$solution" />
                         <a href="/contact-us" class="info-btn btn-primary">
                             <i class="fas fa-phone"></i> Request Demo
                         </a>
@@ -187,14 +170,14 @@
                     @if($solution->features && $solution->features->count())
                         <div class="feature-grid">
                             @foreach ($solution->features as $feature)
-                                <div class="feature-card" style="--theme-color: {{ $solution->theme_color }};">
+                                <div class="feature-card" style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }};">
 
                                     @if(!empty($feature->icon_text))
                                         <!-- TEXT ICON (Priority) -->
                                         <i class="{{ $feature->icon_text }} icon"></i>
                                     @elseif(!empty($feature->icon_path))
                                         <!-- IMAGE ICON (Fallback) -->
-                                        <img src="{{ asset('storage/' . $feature->icon_path) }}" alt="{{ $feature->feature_name }}" class="icon-img icon">
+                                        <img src="{{ \App\Support\Destination::image($feature->icon_path) ?? '/favicon.ico' }}" alt="{{ $feature->feature_name }}" class="icon-img icon">
                                     @endif
 
                                     <h4>{{ $feature->feature_name }}</h4>
@@ -210,7 +193,7 @@
                 </div>
 
                 <div class="solution-content mce-content-body">
-                   {!! $solution->solution_content !!}
+                   {{ \App\Support\EditorialHtml::render($solution->solution_content) }}
                 </div>
 
             </div>
@@ -237,33 +220,34 @@
                             </p>
                         </div>
 
-                        <a href="/{{ $solution->slug }}/videos"
+                        @if(preg_match('/^[a-z0-9-]+$/D', $solution->slug) && !in_array($solution->slug, ['admin','hub'], true))
+                        <a href="{{ route('solutions.videos', ['slug' => $solution->slug]) }}"
                         class="video-btn"
-                        style="--theme-color: {{ $solution->theme_color }} ;">
+                        style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }} ;">
                             View All Videos →
                         </a>
+                        @endif
                     </div>
 
                     <!-- GRID -->
                     <div class="video-grid">
 
                         @foreach ($solution->videos->take(3) as $video)
-                        <div class="video-card"
-                            onclick="openVideo('{{ $video->video_url }}')">
-
+                        @continue(! ($media = \App\Support\Destination::video($video->video_type, $video->video_url)))
+                        <a class="video-card" data-tutorial href="{{ $media }}">
                             <!-- THUMBNAIL -->
                             <div class="video-thumb">
 
                                 @if($video->thumbnail_path)
-                                    <img src="{{ asset('storage/'.$video->thumbnail_path) }}">
+                                    <img src="{{ \App\Support\Destination::image($video->thumbnail_path) ?? '/favicon.ico' }}">
                                 @elseif($video->video_type == 'youtube')
-                                    <img src="https://img.youtube.com/vi/{{ \Illuminate\Support\Str::afterLast($video->video_url, '=') }}/0.jpg">
+                                    <img src="{{ asset('img/ctabg.png') }}">
                                 @endif
 
                                 <!-- OVERLAY -->
                                 <div class="video-overlay">
                                     <div class="play-btn"
-                                        style="--theme-color: {{ $solution->theme_color }} ;">
+                                        style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }} ;">
                                         <i class="bi bi-caret-right-fill"></i>
                                     </div>
                                 </div>
@@ -276,7 +260,7 @@
                                 <p>{{ $video->description }}</p>
                             </div>
 
-                        </div>
+                        </a>
                         @endforeach
 
                     </div>
@@ -309,7 +293,7 @@
     @foreach ($solutions as $index => $solution)
     <section class="pricing-section {{ $index === 0 ? 'active' : '' }}" 
             id="pricing2-{{ $solution->slug }}" 
-            style="--theme-color: {{ $solution->theme_color }};
+            style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }};
         ">
 
         <div class="container">
@@ -323,7 +307,7 @@
                 </p>
 
                 <!-- Toggle -->
-                <div class="toggle" style="--theme-color: {{ $solution->theme_color }}">
+                <div class="toggle" style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }}">
                     <button class="monthlyBtn active">Monthly</button>
                     <button class="yearlyBtn">Yearly <span>Saver</span></button>
                 </div>
@@ -333,11 +317,11 @@
 
                     @foreach ($solution->pricingPlans as $plan)
                         <div class="card {{ $plan->is_popular ? 'popular' : '' }}"
-                            style="{{ $plan->is_popular ? 'border: 1px solid '.$solution->theme_color : '' }}">
+                            style="{{ $plan->is_popular ? 'border: 1px solid '.\App\Support\Destination::color($solution->theme_color) : '' }}">
 
                             @if($plan->is_popular)
                                 <div class="badge"
-                                    style="--theme-color: {{ $solution->theme_color }};">
+                                    style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }};">
                                     Most Popular
                                 </div>
                             @endif
@@ -363,13 +347,11 @@
                                 @endforeach
                             </ul>
 
-                            <a href="{{ $plan->cta_url ?? '#' }}">
-                                <button class="btn {{ $plan->is_popular ? 'btn-theme' : 'btn-dark' }}"
-                                    style="{{ $plan->is_popular ? 'background: '.$solution->theme_color.'; color:#fff;' : '' }}">
-                                    {{ $plan->cta_text ?? 'Get Started' }}
-                                </button>
-                            </a>
-
+                            @if($cta = \App\Support\Destination::product($solution->slug, $plan->cta_url) ?? (str_starts_with($plan->cta_url ?? '', '/') ? \App\Support\Destination::link($plan->cta_url) : null))
+                                <a href="{{ $cta }}" class="btn {{ $plan->is_popular ? 'btn-theme' : 'btn-dark' }}">{{ $plan->cta_text ?? 'Get Started' }}</a>
+                            @else
+                                <span>{{ __('Link unavailable') }}</span>
+                            @endif
                         </div>
                     @endforeach
 
@@ -384,160 +366,4 @@
         </div>
     </section>
     @endforeach
-
-
-
-
-    <script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const track = document.getElementById("carouselTrack");
-    const items = Array.from(track.children);
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-
-    let currentIndex = 0;
-    let autoScroll = true;
-    let autoScrollTimer;
-
-    // 🔁 CREATE LOOP (CLONE ITEMS 3X)
-    const cloneItems = () => {
-        const cloneBefore = items.map(el => el.cloneNode(true));
-        const cloneAfter = items.map(el => el.cloneNode(true));
-
-        cloneBefore.forEach(el => track.append(el));
-        cloneAfter.forEach(el => track.append(el));
-    };
-
-    cloneItems();
-
-    const allItems = Array.from(track.children);
-    const originalLength = items.length;
-    const startIndex = originalLength; // middle set
-
-    currentIndex = startIndex;
-
-    // 🎯 CENTER ITEM
-    function centerItem(index) {
-        const item = allItems[index];
-        const containerWidth = track.offsetWidth;
-        const itemLeft = item.offsetLeft;
-        const itemWidth = item.offsetWidth;
-
-        const scrollLeft = itemLeft - (containerWidth / 2) + (itemWidth / 2);
-
-        track.scrollTo({
-            left: scrollLeft,
-            behavior: "smooth"
-        });
-
-        // ACTIVE STATE
-        document.querySelectorAll(".carousel-item").forEach(el => el.classList.remove("active"));
-        item.classList.add("active");
-
-        syncTabs(item.dataset.id);
-    }
-
-    // 🔄 SYNC WITH YOUR EXISTING TAB SYSTEM
-    function syncTabs(slug) {
-        document.querySelectorAll(".tab-card").forEach(c => c.classList.remove("active"));
-        document.querySelectorAll(".info-bar").forEach(i => i.classList.remove("active"));
-        document.querySelectorAll(".tab-dynamic").forEach(d => d.classList.remove("active"));
-        document.querySelectorAll(".tab-video").forEach(v => v.classList.remove("active"));
-        document.querySelectorAll(".pricing-section").forEach(p => p.classList.remove("active"));
-
-        document.querySelector(`[data-tab="${slug}"]`)?.classList.add("active");
-        document.getElementById("info-" + slug)?.classList.add("active");
-        document.getElementById("dynamic-" + slug)?.classList.add("active");
-        document.getElementById("video-" + slug)?.classList.add("active");
-        document.getElementById("pricing2-" + slug)?.classList.add("active");
-    }
-
-    // ▶ NEXT / PREV
-    function goNext() {
-        currentIndex++;
-        centerItem(currentIndex);
-    }
-
-    function goPrev() {
-        currentIndex--;
-        centerItem(currentIndex);
-    }
-
-    nextBtn.addEventListener("click", goNext);
-    prevBtn.addEventListener("click", goPrev);
-
-    // 🖱 CLICK ITEM
-    track.addEventListener("click", function (e) {
-        const item = e.target.closest(".carousel-item");
-        if (!item) return;
-
-        currentIndex = allItems.indexOf(item);
-        centerItem(currentIndex);
-    });
-
-
-
-    // 🚀 INIT
-    setTimeout(() => {
-        centerItem(currentIndex);
-    }, 200);
-
-});
-
-// PRICING TOGGLE
-    document.querySelectorAll(".tab-pricing").forEach(section => {
-
-        const monthlyBtn = section.querySelector(".monthlyBtn");
-        const yearlyBtn = section.querySelector(".yearlyBtn");
-        const prices = section.querySelectorAll(".price-value");
-        const labels = section.querySelectorAll(".price-label");
-
-        if (!monthlyBtn || !yearlyBtn) return;
-
-        // Formatter for MYR
-        const formatCurrency = (value) => {
-            return new Intl.NumberFormat('en-MY', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }).format(value);
-        };
-
-        monthlyBtn.onclick = () => {
-            monthlyBtn.classList.add("active");
-            yearlyBtn.classList.remove("active");
-
-            prices.forEach(price => {
-                let val = parseFloat(price.dataset.monthly || 0);
-                price.innerText = "RM " + formatCurrency(val);
-            });
-
-            labels.forEach(label => label.innerText = "/mo");
-        };
-
-        yearlyBtn.onclick = () => {
-            yearlyBtn.classList.add("active");
-            monthlyBtn.classList.remove("active");
-
-            prices.forEach(price => {
-                let val = parseFloat(price.dataset.yearly || 0);
-                price.innerText = "RM " + formatCurrency(val);
-            });
-
-            labels.forEach(label => label.innerText = "/yr");
-        };
-
-    });
-
-    function openVideo(url) {
-        window.open(url, '_blank');
-    }
-
-
-
-
-</script>
-
-
-
 </x-front-layout>

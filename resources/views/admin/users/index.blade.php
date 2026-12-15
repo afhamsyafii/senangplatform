@@ -27,7 +27,7 @@
               <div class="card">
                 <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
 
-                  <img src="{{ asset('storage/' . $user->file_path) }}" class="rounded-circle" width="120">
+                  <img src="{{ \App\Support\Destination::image($user->file_path) ?? '/favicon.ico' }}" class="rounded-circle" width="120">
                   <h2>{{ $user->name }}</h2>
                   <h3>{{ $user->email }}</h3>
                   <div class="d-flex justify-content-center align-items-center gap-2">
@@ -159,7 +159,7 @@ document.getElementById('createUserForm').addEventListener('submit', async funct
 
   // Reset previous errors
   errorsDiv.classList.add('d-none');
-  errorsDiv.innerHTML = '';
+  errorsDiv.textContent = '';
 
   try {
     const response = await fetch(form.action, {
@@ -184,15 +184,10 @@ document.getElementById('createUserForm').addEventListener('submit', async funct
 
     if (!response.ok) {
       if (data.errors) {
-        let errorsHtml = '<ul>';
-        Object.values(data.errors).forEach(msgArray => {
-          msgArray.forEach(msg => errorsHtml += `<li>${msg}</li>`);
-        });
-        errorsHtml += '</ul>';
-        errorsDiv.innerHTML = errorsHtml;
+        errorsDiv.textContent = Object.values(data.errors).flat().join('\n');
         errorsDiv.classList.remove('d-none');
       } else {
-        errorsDiv.innerHTML = data.message || 'An unknown error occurred.';
+        errorsDiv.textContent = data.message || 'An unknown error occurred.';
         errorsDiv.classList.remove('d-none');
       }
       return;
@@ -206,7 +201,7 @@ document.getElementById('createUserForm').addEventListener('submit', async funct
     location.reload(); // You can replace this later with dynamic card add
   } catch (error) {
     console.error('Error:', error);
-    errorsDiv.innerHTML = `<strong>${error.message}</strong>`;
+    errorsDiv.textContent = 'Request failed.';
     errorsDiv.classList.remove('d-none');
   }
 });
@@ -247,7 +242,7 @@ document.getElementById('editUserForm').addEventListener('submit', async functio
   const id = document.getElementById('editUserId').value;
 
   errorsDiv.classList.add('d-none');
-  errorsDiv.innerHTML = '';
+  errorsDiv.textContent = '';
 
   try {
     const response = await fetch(`/admin/users/${id}`, {
@@ -272,15 +267,10 @@ document.getElementById('editUserForm').addEventListener('submit', async functio
 
     if (!response.ok) {
       if (data.errors) {
-        let errorsHtml = '<ul>';
-        Object.values(data.errors).forEach(msgArray => {
-          msgArray.forEach(msg => errorsHtml += `<li>${msg}</li>`);
-        });
-        errorsHtml += '</ul>';
-        errorsDiv.innerHTML = errorsHtml;
+        errorsDiv.textContent = Object.values(data.errors).flat().join('\n');
         errorsDiv.classList.remove('d-none');
       } else {
-        errorsDiv.innerHTML = data.message || 'An unknown error occurred.';
+        errorsDiv.textContent = data.message || 'An unknown error occurred.';
         errorsDiv.classList.remove('d-none');
       }
       return;
@@ -293,7 +283,7 @@ document.getElementById('editUserForm').addEventListener('submit', async functio
 
   } catch (error) {
     console.error('Error:', error);
-    errorsDiv.innerHTML = `<strong>${error.message}</strong>`;
+    errorsDiv.textContent = 'Request failed.';
     errorsDiv.classList.remove('d-none');
   }
 });

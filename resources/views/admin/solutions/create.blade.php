@@ -161,7 +161,7 @@
                     <div class="card-body">
                       <h6 class="fw-bold mb-3">Solution Content</h6>
                       <label for="solution_content" class="form-label">Content</label>
-                      <textarea id="content" name="solution_content" class="form-control" required>{{ old('solution_content') }}</textarea>
+                      <textarea id="content" name="solution_content" class="form-control" required>{{ (string) \App\Support\EditorialHtml::render(old('solution_content')) }}</textarea>
                     </div>
                   </div>
                 </div>

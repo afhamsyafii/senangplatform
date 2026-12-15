@@ -1,3 +1,6 @@
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+@import '@fontsource/figtree/latin-400.css';
+@import '@fontsource/figtree/latin-600.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -2459,3 +2462,8 @@
         grid-template-columns: 1fr;
     }
 }
+#tutorial { margin: auto; width: min(92vw, 60rem); border: none; border-radius: 1rem; padding: 1rem; }
+#tutorial::backdrop { background: rgb(5 15 40 / 78%); }
+#tutorial button { display: block; margin-left: auto; padding: .5rem; }
+#tutorial :is(iframe,video) { width: 100%; aspect-ratio: 16 / 9; }
+:focus-visible { outline: 3px solid #1155cc; outline-offset: 3px; box-shadow: 0 0 0 3px white; }
