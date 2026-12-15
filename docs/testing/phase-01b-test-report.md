@@ -28,7 +28,7 @@ Run each command from the repository root with full history. The strict engines 
 |bash tests/Database/verify.sh mysql:8.4|8.4.13|63/63|
 |bash tests/Database/verify.sh mariadb:11.4|11.4.14|63/63|
 
-All 189 passed. Fresh install, 13-entry ledger, full disposable rollback and reapplication succeeded. The populated legacy fixture from 45f5ce4 preserved every row and value. Checks cover foreign keys, uniqueness, null-on-delete, cascades and transaction rollback. Strict engines build the historical schema in dependency order. See [procedure and limitations](../operations/database-compatibility.md). No migration or connection changes. A partial ledger or drifted schema needs a separate review.
+All 189 passed. Fresh install, 14-entry ledger, full disposable rollback and reapplication succeeded. The populated legacy fixture from 45f5ce4 preserved every row and value. Checks cover foreign keys, uniqueness, null-on-delete, cascades and transaction rollback. Strict engines build the historical schema in dependency order. See [procedure and limitations](../operations/database-compatibility.md). No migration or connection changes. A partial ledger or drifted schema needs a separate review.
 
 ## Browser checks
 
