@@ -1,3 +1,7 @@
+# Phase 02
+
+[SP2-ODR-001](docs/governance/decisions/SP2-ODR-001.md) supersedes the historical Phase 01 stop and confirms main isolation. SRS v0.1 is approved for development. Keep the historic text intact. Reuse solutions and public visibility rules. Never infer destination approval. No Phase 03, merge or deployment without explicit approval.
+
 # Senang engineering rules
 
 Read docs/SRS.md (SP2-SRS-001 v0.1), docs/implementation/roadmap.md and the relevant ADRs first. Preserve the specification. Record conflicting evidence and propose amendments separately for owner approval. Phase 01 stops at foundation. Obtain explicit approval before subsequent phases, architecture changes, enabling admin, changing destinations, merging or deploying.

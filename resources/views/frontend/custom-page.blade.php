@@ -1,14 +1,6 @@
-<x-page-layout :title="$page->page_name"
-    :links="[
-        
-        ['label' => $page->page_name]
-    ]">
-    <section class="custom-page py-5">
-        <div class="container">
-
-            <div class="page-content">
-                {{ \App\Support\EditorialHtml::render($page->page_content) }}
-            </div>
-        </div>
+<x-site.layout :title="$page->page_name" :description="$page->page_name.' — Senang Platform'">
+    <section class="wrap narrow editorial">
+        <h1>{{ $page->page_name }}</h1>
+        {{ App\Support\EditorialHtml::render($page->page_content) }}
     </section>
-</x-page-layout>
+</x-site.layout>

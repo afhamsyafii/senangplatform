@@ -1,3 +1,133 @@
+# Phase 02A amendment from 424b354
+
+A added, M modified. The original Phase 02 inventory follows.
+
+- M `app/Http/Controllers/HomeController.php`
+- M `app/Services/PublicNavigation.php`
+- M `docs/architecture/catalogue-architecture.md`
+- M `docs/architecture/public-website.md`
+- M `docs/content/application-content-inventory.md`
+- M `docs/design/public-information-architecture.md`
+- M `docs/implementation/files.md`
+- M `docs/implementation/phase-02-completion-report.md`
+- A `docs/implementation/phase-02a-closeout-report.md`
+- M `docs/implementation/requirements-traceability.md`
+- A `docs/testing/phase-02a-screenshots/footer-1440.png`
+- A `docs/testing/phase-02a-screenshots/footer-375.png`
+- A `docs/testing/phase-02a-screenshots/home-1440.png`
+- A `docs/testing/phase-02a-screenshots/home-375.png`
+- A `docs/testing/phase-02a-screenshots/hub-1440.png`
+- A `docs/testing/phase-02a-screenshots/hub-375.png`
+- A `docs/testing/phase-02a-screenshots/validation-1440.png`
+- A `docs/testing/phase-02a-screenshots/validation-375.png`
+- A `docs/testing/phase-02a-test-report.md`
+- M `resources/css/site.css`
+- M `resources/views/components/site/footer.blade.php`
+- M `resources/views/frontend/contact.blade.php`
+- M `resources/views/frontend/home.blade.php`
+- M `tests/Browser/public.py`
+- A `tests/Database/public.php`
+- M `tests/Database/verify.php`
+- M `tests/Database/verify.sh`
+- M `tests/Feature/PublicDiscoveryTest.php`
+- M `tests/Feature/RemediationTest.php`
+
+# Phase 02 file inventory from 26bc4b8
+
+A added, M modified, D removed. The static robots file is replaced by a dynamic route. Historical inventory follows.
+
+- M `AGENTS.md`
+- M `README.md`
+- A `app/Http/Controllers/DiscoveryController.php`
+- M `app/Http/Controllers/HomeController.php`
+- M `app/Http/Controllers/PageController.php`
+- A `app/Http/Controllers/PublicIndexController.php`
+- M `app/Http/Controllers/SolutionController.php`
+- M `app/Http/Middleware/WebBoundary.php`
+- A `app/Http/Requests/DiscoveryRequest.php`
+- A `app/Services/PublicCatalogue.php`
+- A `app/Services/PublicNavigation.php`
+- A `docs/architecture/catalogue-architecture.md`
+- A `docs/architecture/public-website.md`
+- M `docs/assessment/application-inventory.md`
+- M `docs/assessment/owner-decisions.md`
+- A `docs/content/application-content-inventory.md`
+- A `docs/content/content-approval-register.md`
+- A `docs/design/public-design-system.md`
+- A `docs/design/public-information-architecture.md`
+- A `docs/governance/decisions/SP2-ODR-001.md`
+- M `docs/implementation/files.md`
+- A `docs/implementation/phase-02-completion-report.md`
+- M `docs/implementation/requirements-traceability.md`
+- M `docs/implementation/roadmap.md`
+- M `docs/operations/deployment.md`
+- A `docs/operations/public-url-mapping.md`
+- M `docs/testing/phase-01b-test-report.md`
+- A `docs/testing/phase-02-screenshots/about-1440.png`
+- A `docs/testing/phase-02-screenshots/about-375.png`
+- A `docs/testing/phase-02-screenshots/catalogue-1440.png`
+- A `docs/testing/phase-02-screenshots/catalogue-375.png`
+- A `docs/testing/phase-02-screenshots/contact-1440.png`
+- A `docs/testing/phase-02-screenshots/contact-375.png`
+- A `docs/testing/phase-02-screenshots/detail-1440.png`
+- A `docs/testing/phase-02-screenshots/detail-375.png`
+- A `docs/testing/phase-02-screenshots/empty-1440.png`
+- A `docs/testing/phase-02-screenshots/empty-375.png`
+- A `docs/testing/phase-02-screenshots/empty-search-1440.png`
+- A `docs/testing/phase-02-screenshots/empty-search-375.png`
+- A `docs/testing/phase-02-screenshots/faq-1440.png`
+- A `docs/testing/phase-02-screenshots/faq-375.png`
+- A `docs/testing/phase-02-screenshots/home-1440.png`
+- A `docs/testing/phase-02-screenshots/home-375.png`
+- A `docs/testing/phase-02-screenshots/knowledge-1440.png`
+- A `docs/testing/phase-02-screenshots/knowledge-375.png`
+- A `docs/testing/phase-02-screenshots/menu-375.png`
+- A `docs/testing/phase-02-screenshots/modal-375.png`
+- A `docs/testing/phase-02-screenshots/page-1440.png`
+- A `docs/testing/phase-02-screenshots/page-375.png`
+- A `docs/testing/phase-02-screenshots/solutions-1440.png`
+- A `docs/testing/phase-02-screenshots/solutions-375.png`
+- A `docs/testing/phase-02-screenshots/videos-1440.png`
+- A `docs/testing/phase-02-screenshots/videos-375.png`
+- A `docs/testing/phase-02-test-report.md`
+- A `lang/en/questions.php`
+- A `lang/en/usecases.php`
+- M `phpstan.neon`
+- D `public/robots.txt`
+- A `resources/css/site.css`
+- A `resources/js/site.js`
+- A `resources/views/components/site/access.blade.php`
+- A `resources/views/components/site/arrow.blade.php`
+- A `resources/views/components/site/card.blade.php`
+- A `resources/views/components/site/ecosystem.blade.php`
+- A `resources/views/components/site/footer.blade.php`
+- A `resources/views/components/site/header.blade.php`
+- A `resources/views/components/site/layout.blade.php`
+- A `resources/views/components/site/mark.blade.php`
+- A `resources/views/components/site/pager.blade.php`
+- A `resources/views/components/site/pricing.blade.php`
+- A `resources/views/components/site/questions.blade.php`
+- A `resources/views/components/site/search.blade.php`
+- A `resources/views/components/site/tutorials.blade.php`
+- A `resources/views/frontend/about.blade.php`
+- M `resources/views/frontend/contact.blade.php`
+- M `resources/views/frontend/custom-page.blade.php`
+- A `resources/views/frontend/detail.blade.php`
+- A `resources/views/frontend/directory.blade.php`
+- A `resources/views/frontend/faq.blade.php`
+- M `resources/views/frontend/home.blade.php`
+- A `resources/views/frontend/invalid.blade.php`
+- A `resources/views/frontend/knowledge.blade.php`
+- A `resources/views/frontend/sitemap.blade.php`
+- A `resources/views/frontend/solutions.blade.php`
+- A `resources/views/frontend/unavailable.blade.php`
+- M `resources/views/frontend/videos.blade.php`
+- M `routes/web.php`
+- M `tests/Browser/public.py`
+- M `tests/Feature/EditorialTest.php`
+- A `tests/Feature/PublicDiscoveryTest.php`
+- M `vite.config.js`
+
 # Change inventory from 7034207
 
 A added, M modified. No deletions.

@@ -1,3 +1,7 @@
+# Phase 02 authorised • 15 December 2026
+
+[SP2-ODR-001](../governance/decisions/SP2-ODR-001.md) authorises public discovery on the merged foundation. Preserve pending link states and obtain independent review before merging. Phase 03 requires separate approval. Earlier recommendations follow.
+
 # Owner decisions and sequencing
 
 The original rollback failure was resolved on disposable databases in Phase 01A. See [remediation](phase-01a-remediation-report.md) for updated acceptance and remaining staff and hosting gates.

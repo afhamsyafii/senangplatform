@@ -1,3 +1,7 @@
+# Current owner decisions
+
+[SP2-ODR-001](../governance/decisions/SP2-ODR-001.md) supersedes the pending decisions below for development. SRS v0.1, names, architecture, isolation and access restrictions are confirmed. The earlier record follows for history.
+
 # Decision requests • 15 December 2026
 
 No owner approval is implied by a passing check. SP2-SRS-001 v0.1 remains “Draft for owner approval” despite the original assignment describing it as approved. SHA-256 18262a9b330c764ef4376c64229810c4a2b8500eb06b1107f42ad39d5879ff6f. Preserve the document until a separately approved revision.

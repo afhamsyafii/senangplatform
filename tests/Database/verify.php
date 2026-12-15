@@ -105,3 +105,8 @@ DB::table('solutions')->delete();
 checkDatabase(DB::table('pricing_plans')->count() === 0 && DB::table('solution_features')->count() === 0, 'solution cascade');
 DB::rollBack();
 checkDatabase($before === $snapshot(), 'transaction rollback');
+
+// Reuse only the guarded disposable target after the legacy data checks pass.
+if ($db->getDriverName() === 'mysql') {
+    require __DIR__.'/public.php';
+}

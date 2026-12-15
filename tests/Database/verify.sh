@@ -8,6 +8,8 @@ cleanup() {
 }
 trap cleanup EXIT
 export APP_ENV=testing APP_CONFIG_CACHE="$dir/config.php" CACHE_STORE=array SESSION_DRIVER=array QUEUE_CONNECTION=sync MAIL_MAILER=array
+export APP_URL=http://localhost APP_DEBUG=false DB_COLLATION=utf8mb4_unicode_ci DB_CHARSET=utf8mb4
+export APP_KEY="base64:$(openssl rand -base64 32)"
 export DB_URL='' DB_SOCKET='' DB_HOST=127.0.0.1 DB_DATABASE="$dir/check.sqlite" DB_CONNECTION=sqlite
 case "${1:-sqlite}" in
   sqlite) touch "$DB_DATABASE" ;;

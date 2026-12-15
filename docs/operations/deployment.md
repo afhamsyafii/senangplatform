@@ -25,6 +25,7 @@ Proposed daily encrypted DB and persistent file backups, separate restricted key
 On failures freeze writes, stop workers, preserve evidence and switch back to the previous compatible code and asset release. Clear stale caches, restore prior config securely and restart workers. If data changed incompatibly, reconcile post-backup writes and obtain owner approval for a tested forward repair or point-in-time recovery. Never rely on destructive down migrations. Follow security incident procedure for suspected compromise.
 
 ## Phase 01B pre-merge isolation check
+**Phase 02 update** — The owner confirmed on 15 December 2026 in [SP2-ODR-001](../governance/decisions/SP2-ODR-001.md) that main cannot deploy automatically. The historical isolation condition below is satisfied for development. This is an owner confirmation. External configuration was not inspected independently. Production deployment remains prohibited.
 
 Reviewed main at 703420755ae95baeb33e0ad77f99a1c1698ac88f. The tracked tree, scripts, configuration and documentation revealed no automatic release from main. The feature branch adds only .github/workflows/foundation.yml, a pull_request check targeting main with contents read permission and a single verify job. GitHub reported zero deployment records. The integration received HTTP 403 for repository hooks. Hosting dashboards and server jobs were outside this review.
 

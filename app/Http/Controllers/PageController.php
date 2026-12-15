@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Services\PublicCatalogue;
 use App\Support\EditorialHtml;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -43,8 +44,7 @@ class PageController extends Controller
 
     public function show($slug)
     {
-        $page = Page::where('slug', $slug)
-            ->where('is_active', true)
+        $page = PublicCatalogue::pages()->where('slug', $slug)
             ->firstOrFail();
 
         return view('frontend.custom-page', compact('page'));
