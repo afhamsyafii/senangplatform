@@ -174,3 +174,16 @@ form small,[role=alert] {color:#ac2334}
 .lesson:only-child a:last-child {margin:0}
 .compact + section.wrap {padding-top:24px}
 @media(max-width:740px){.lesson:only-child {display:flex;align-items:start;gap:14px}}
+
+.discovery .product small {margin-top:auto}
+.discovery .product a:last-child {margin-top:0}
+.identity > div {min-width:0}
+#hub .split {align-items:center}
+.workspace {margin:0;padding:clamp(18px,2vw,30px);background:#ffffff08;border:1px solid #ffffff35;border-radius:var(--radius)}
+.workspace figcaption {font-size:.91rem;font-weight:600;color:var(--cyan);margin-bottom:14px}
+.workspace strong {font-size:1.32rem}
+.workspace ul {margin:14px 0 0;padding:0;list-style:none}
+.workspace li {display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff21;padding:10px 0}
+.workspace svg {color:var(--cyan);flex:none}
+@media(min-width:741px) and (max-width:1150px){footer .grid {grid-template-columns:repeat(4,minmax(0,1fr))}footer .brand {white-space:normal}}
+@media(max-width:600px){.discovery .product {gap:10px}footer .grid {gap:15px}}

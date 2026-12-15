@@ -123,3 +123,49 @@ it('uses trusted SEO origins, inert structured data and nonproduction indexing p
     $this->get('/robots.txt')->assertSee('Disallow: /');
     $this->get('/platforms?page=2')->assertSee('rel="canonical" href="'.rtrim(config('app.url'), '/').'/platforms?page=2"', false);
 });
+
+it('previews up to eight published platforms in stable id order', function (int $total) {
+    DB::table('solutions')->update(['status' => 'inactive']);
+    for ($n = 1; $n <= $total; $n++) {
+        Solutions::create(['name' => 'Published '.$n, 'category' => 'Sample', 'slug' => 'public-'.$n]);
+    }
+    $response = $this->get('/')->assertOk()->assertSee('View all platforms')->assertDontSee('Hidden product')
+        ->assertSee('Coming in a future release — Concept preview.')->assertDontSee('href="/hub"', false);
+    preg_match_all('~/platforms/public-(\d+)"~', $response->getContent(), $matches);
+    expect(array_map('intval', $matches[1]))->toBe($total ? range(1, min(8, $total)) : []);
+    if ($total > 8) {
+        $this->get('/platforms')->assertSee('Published 9');
+    }
+})->with([0, 3, 8, 10]);
+
+it('keeps only distinct visible footer destinations and disambiguates CMS labels', function () {
+    $approved = 'https://docs.example.test/guide';
+    config(['platform.editorial_links' => [$approved]]);
+    $menu = fn ($name, $location = 'footer', $visible = true) => DB::table('menus')->insertGetId(['menu_name' => $name, 'location_name' => $location, 'visibility' => $visible]);
+    $item = fn ($menu, $name, $url, $parent = null, $visible = true) => DB::table('menu_items')->insertGetId(['menu_id' => $menu, 'item_name' => $name, 'url' => $url, 'parent_id' => $parent, 'visibility' => $visible]);
+    $extra = $menu('Secondary');
+    $menu('Empty group');
+    $item($extra, 'Duplicate CMS', '/page/about/');
+    $item($extra, 'Same route', '/about');
+    $item($extra, 'Contact alias', '/contact');
+    $item($extra, 'Missing page', '/page/missing');
+    $item($extra, 'Unsafe link', 'https://unapproved.invalid/');
+    $item($menu('Top', 'header'), 'Top link', '/login');
+    $item($menu('Aside', 'sidebar'), 'Aside link', '/login');
+    $item($menu('Invisible', 'footer', false), 'Invisible link', '/login');
+    $hidden = $item($extra, 'Parent', null, null, false);
+    $middle = $item($extra, 'Middle', null, $hidden);
+    $item($extra, 'Hidden descendant', '/login', $middle);
+    $item($extra, 'Hidden child', '/login', null, false);
+    $item($extra, 'Approved guide', $approved);
+    $item($extra, 'Duplicate guide', $approved);
+    $before = DB::table('menu_items')->orderBy('id')->get()->toJson();
+    $html = $this->get('/')->assertOk()->getContent();
+    $footer = Str::between($html, '<footer', '</footer>');
+    expect($footer)->toContain('About — Company', 'Approved guide', 'rel="noopener noreferrer"')
+        ->not->toContain('Empty group', 'Duplicate CMS', 'Same route', 'Contact alias', 'Missing page', 'Unsafe link', 'Top link', 'Aside link', 'Invisible link', 'Hidden descendant', 'Hidden child', 'Duplicate guide');
+    preg_match_all('/href="([^"]+)"/', $footer, $matches);
+    expect($matches[1])->toContain(route('about'), '/page/about', route('contact'), $approved)
+        ->and(count($matches[1]))->toBe(count(array_unique($matches[1])))
+        ->and(DB::table('menu_items')->orderBy('id')->get()->toJson())->toBe($before);
+});

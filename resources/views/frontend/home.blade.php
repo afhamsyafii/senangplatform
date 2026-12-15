@@ -41,17 +41,29 @@
         <div class="grid three steps">
             <div><h3>{{ __('Browse as a guest') }}</h3>{{ __('Search by name or category without creating an account.') }}</div>
             <div><h3>{{ __('Compare your options') }}</h3>{{ __('Check features, published prices and tutorials on individual platform pages.') }}</div>
-            <div><h3>{{ __('Visit the provider') }}</h3>{{ __('Follow a website link only where verified. Providers run their own services and may require a separate account.') }}</div>
+            <div><h3>{{ __('Visit the provider') }}</h3>{{ __('We link only to verified websites. Each provider manages its own sign-in and may require a separate account.') }}</div>
         </div>
     </section>
     <section id="hub" class="navy">
         <div class="wrap split">
-            <div><p class="kicker">Senang Hub</p><h2>{{ __('Your digital workspace, simplified.') }}</h2>
-                <strong>{{ __('Coming in a future release.') }}</strong>
+            <div>
+                <p class="kicker">Senang Hub</p>
+                <h2>{{ __('Your digital workspace, simplified.') }}</h2>
+                <p>{{ __('Coming in a future release.') }} {{ __('The planned personal dashboard will bring saved applications, recent visits and recommendations together.') }}</p>
+                <p>{{ __('Registration is closed. Your Senang sign-in covers your profile only. Single sign-on to external applications is unavailable.') }}</p>
             </div>
-            <div><p>{{ __('We plan to let you create one Senang account, open your workspace, save applications, return to recent tools and discover personalised recommendations.') }}</p>
-                {{ __('Registration is closed. Signing in to Senang does not sign you in to external applications.') }}
-            </div>
+            <figure class="workspace">
+                <figcaption>{{ __('Coming in a future release — Concept preview.') }}</figcaption>
+                <strong>{{ __('My Applications') }}</strong>
+                <ul>
+                    @foreach(['Saved applications'=>'M6 3h12v18l-6-4-6 4Z','Recommendations'=>'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z','Recent access'=>'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2'] as $label=>$path)
+                        <li>
+                            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="{{ $path }}"/></svg>
+                            {{ __($label) }}
+                        </li>
+                    @endforeach
+                </ul>
+            </figure>
         </div>
     </section>
     <section class="wrap">
