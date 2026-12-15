@@ -8,7 +8,7 @@ PublicCatalogue restricts publication to active records with a routable single-s
 
 ## Retrieval
 
-Home takes the first four active IDs, with no popularity ranking. Directory categories are distinct existing values. The proposed inventory labels do not overwrite editorial data. Search squishes whitespace, limits the query to 100 characters and uses bound literal INSTR with LOWER on name, plain overview and category. Case folding follows the engine, especially for non-ASCII text. There is no keyword field. Sort defaults to ID, or name with ID as the tie-breaker. Page size is 12. Invalid query shapes return 422. Directory query failures have a neutral 503 view. A general storage outage can still require upstream maintenance handling.
+Home takes the first eight eligible IDs, with no popularity ranking. Directory categories are distinct existing values. The proposed inventory labels do not overwrite editorial data. Search squishes whitespace, limits the query to 100 characters and uses bound literal INSTR with LOWER on name, plain overview and category. Case folding follows the engine, especially for non-ASCII text. There is no keyword field. Sort defaults to ID, or name with ID as the tie-breaker. Page size is 12. Invalid query shapes return 422. Directory query failures have a neutral 503 view. A general storage outage can still require upstream maintenance handling.
 
 Knowledge search covers published titles and descriptions with topic and platform filters. Product details eager-load children. Video queries load associated platform and topic in batches. No application result cache. Distinct categories, solutions grouping, navigation and sitemap assume a small catalogue. Profile and paginate these collections if volume grows.
 

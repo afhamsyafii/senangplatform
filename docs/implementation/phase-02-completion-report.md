@@ -1,5 +1,9 @@
 # Phase 02 • Public website and software catalogue
 
+## Phase 02A amendment
+
+[Closeout and acceptance](phase-02a-closeout-report.md) and [updated verification](../testing/phase-02a-test-report.md) supersede the original evidence below. The amendment adds strict-engine HTTP coverage, preserves failed enquiries, shows up to eight eligible listings, consolidates footer links and explains the planned Hub. The original Phase 02 record and captures remain available for comparison.
+
 ## A. Verdict
 
 Implementation, visual review and technical review GO. Development merge CONDITIONAL GO after independent review, green CI and owner approval. Production and Phase 03 implementation NO-GO.

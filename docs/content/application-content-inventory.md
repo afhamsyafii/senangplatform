@@ -13,4 +13,4 @@ The [observed inventory](../assessment/application-inventory.md) and SP2-ODR-001
 |Senang Kids|Childcare and preschool management|Education & Childcare|Pending|
 |Senang LMS|School and corporate training|Learning & Training|Pending|
 
-Categories displayed are the actual stored strings. The proposed grouping is editorial guidance. There is no reliable audience or featured field. The first four active IDs are the introduction. Local Senang-Akaun, Senang-Brain, Senang-Bis and Speed-Servis images were observed in public/img. Filenames alone do not establish brand approval or product ownership. Obtain official logo files and rights-cleared product screenshots before replacing fallbacks.
+Categories displayed are the actual stored strings. The proposed grouping is editorial guidance. There is no reliable audience or featured field. The first eight eligible IDs are the introduction. Local Senang-Akaun, Senang-Brain, Senang-Bis and Speed-Servis images were observed in public/img. Filenames alone do not establish brand approval or product ownership. Obtain official logo files and rights-cleared product screenshots before replacing fallbacks.

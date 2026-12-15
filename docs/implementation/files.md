@@ -1,3 +1,37 @@
+# Phase 02A amendment from 424b354
+
+A added, M modified. The original Phase 02 inventory follows.
+
+- M `app/Http/Controllers/HomeController.php`
+- M `app/Services/PublicNavigation.php`
+- M `docs/architecture/catalogue-architecture.md`
+- M `docs/architecture/public-website.md`
+- M `docs/content/application-content-inventory.md`
+- M `docs/design/public-information-architecture.md`
+- M `docs/implementation/files.md`
+- M `docs/implementation/phase-02-completion-report.md`
+- A `docs/implementation/phase-02a-closeout-report.md`
+- M `docs/implementation/requirements-traceability.md`
+- A `docs/testing/phase-02a-screenshots/footer-1440.png`
+- A `docs/testing/phase-02a-screenshots/footer-375.png`
+- A `docs/testing/phase-02a-screenshots/home-1440.png`
+- A `docs/testing/phase-02a-screenshots/home-375.png`
+- A `docs/testing/phase-02a-screenshots/hub-1440.png`
+- A `docs/testing/phase-02a-screenshots/hub-375.png`
+- A `docs/testing/phase-02a-screenshots/validation-1440.png`
+- A `docs/testing/phase-02a-screenshots/validation-375.png`
+- A `docs/testing/phase-02a-test-report.md`
+- M `resources/css/site.css`
+- M `resources/views/components/site/footer.blade.php`
+- M `resources/views/frontend/contact.blade.php`
+- M `resources/views/frontend/home.blade.php`
+- M `tests/Browser/public.py`
+- A `tests/Database/public.php`
+- M `tests/Database/verify.php`
+- M `tests/Database/verify.sh`
+- M `tests/Feature/PublicDiscoveryTest.php`
+- M `tests/Feature/RemediationTest.php`
+
 # Phase 02 file inventory from 26bc4b8
 
 A added, M modified, D removed. The static robots file is replaced by a dynamic route. Historical inventory follows.
