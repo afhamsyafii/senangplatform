@@ -34,7 +34,6 @@
   
 
   <!-- Template Main CSS File -->
-  <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
   @vite([
     'resources/css/admin.css', 
     'resources/js/admin.js', 
@@ -205,10 +204,8 @@
   <script src="{{ asset('vendor/simple-datatables/simple-datatables.js') }}"></script>
   <script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
   <script src="{{ asset('vendor/php-email-form/validate.js') }}"></script>
-  <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js"></script>
  
   <!-- Template Main JS File -->
-  <script src="{{ asset('js/admin.js') }}"></script>
 
 </body>
 

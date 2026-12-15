@@ -7,6 +7,7 @@ if (modal) {
             const local = link.pathname.startsWith('/storage/') && link.origin === location.origin;
             const media = document.createElement(local ? 'video' : 'iframe');
             if (local) media.controls = true;
+            else media.referrerPolicy = 'strict-origin';
             media.title = link.textContent.trim();
             media.src = link.href;
             player.replaceChildren(media);

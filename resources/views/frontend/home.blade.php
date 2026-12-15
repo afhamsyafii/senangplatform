@@ -82,7 +82,11 @@
                             style="--theme-color: {{ \App\Support\Destination::color($solution->theme_color) }}">
                             
                             <div class="img">
-                                <img src="{{ \App\Support\Destination::image($solution->logo_path) ?? '/favicon.ico' }}" alt="">
+                                @if($logo = \App\Support\Destination::image($solution->logo_path))
+                                    <img src="{{ $logo }}" alt="">
+                                @else
+                                    <i class="bi bi-grid" aria-hidden="true"></i>
+                                @endif
                             </div>
 
                             <p>{{ $solution->name }}</p>

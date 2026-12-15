@@ -50,3 +50,4 @@
 @media (prefers-reduced-motion: reduce) {
     .foundation .action { transition: none; }
 }
+.foundation input[type="file"] { width: 100%; min-width: 0; max-width: 100%; }
