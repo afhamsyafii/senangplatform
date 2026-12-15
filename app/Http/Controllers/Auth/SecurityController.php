@@ -76,6 +76,6 @@ final class SecurityController
         });
         Notice::deliver($request->user(), 'Your two-step authentication settings changed.');
 
-        return $codes ? response()->view('auth.codes', compact('codes')) : to_route('security')->with('status','Two-step authentication disabled.');
+        return $codes ? response()->view('auth.codes', compact('codes')) : to_route('security')->with('status', 'Two-step authentication disabled.');
     }
 }

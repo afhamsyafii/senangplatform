@@ -134,7 +134,7 @@ class ProfileController extends Controller
             Sessions::revoke($user, $request);
             Audit::record($cancel ? 'deletion.cancel' : 'deletion.request', $user);
         });
-        Notice::deliver($request->user(),'Your account deletion request status changed.');
+        Notice::deliver($request->user(), 'Your account deletion request status changed.');
 
         return to_route('profile.edit');
     }

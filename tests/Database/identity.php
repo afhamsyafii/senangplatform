@@ -78,5 +78,5 @@ checkDatabase(User::query()->where('role', Role::Super->value)->count() === 1, '
 DB::beginTransaction();
 DB::table('identity_sessions')->insert(['reference' => $ref, 'user_id' => $u->id, 'version' => $u->auth_version, 'mfa' => true, 'browser' => 'fixture', 'seen' => time()]);
 $u->delete();
-checkDatabase(! DB::table('identity_sessions')->where('reference', $ref)->exists() && DB::table('identity_events')->where('target',$u->id)->exists(), 'session cascade and independent audit history');
+checkDatabase(! DB::table('identity_sessions')->where('reference', $ref)->exists() && DB::table('identity_events')->where('target', $u->id)->exists(), 'session cascade and independent audit history');
 DB::rollBack();

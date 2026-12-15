@@ -307,7 +307,7 @@ it('does not replace an email claimed during the confirmation window', function 
     expect($u->refresh()->email)->toBe($old);
 });
 
-it('keeps the approved fallback after session-format transition',function () {
+it('keeps the approved fallback after session-format transition', function () {
     $u = User::factory()->create();
     $this->actingAs($u)->withSession(['identity_ref' => null])->get('/profile')->assertRedirect('/login');
     $this->assertGuest();
