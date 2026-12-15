@@ -6,7 +6,6 @@ use App\Models\Solutions;
 use App\Support\EditorialHtml;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class SolutionController extends Controller
 {
@@ -115,37 +114,6 @@ class SolutionController extends Controller
         return redirect()
             ->route('solutions.index')
             ->with('success', 'Solution updated successfully');
-    }
-
-    public function videos($slug)
-    {
-        $solution = Solutions::where('slug', $slug)->where('status', 'active')
-            ->firstOrFail();
-
-        $videos = $solution->videos()
-            ->where('status', 'active')
-            ->with('category')
-            ->get();
-
-        // Group by category
-        $groupedVideos = $videos->groupBy(function ($video) {
-            return $video->category->name ?? 'Uncategorized';
-        });
-
-        // Build category list with slug
-        $categories = $groupedVideos->map(function ($videos, $name) {
-            return [
-                'name' => $name,
-                'slug' => Str::slug($name),
-                'count' => $videos->count(),
-            ];
-        });
-
-        return view('frontend.videos', [
-            'solution' => $solution,
-            'groupedVideos' => $groupedVideos,
-            'categories' => $categories,
-        ]);
     }
 
     /**

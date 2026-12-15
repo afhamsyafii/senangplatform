@@ -3,12 +3,14 @@
 use App\Http\Controllers\CompanyDetailController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PricingPlanController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicIndexController;
 use App\Http\Controllers\SolutionController;
 use App\Http\Controllers\SolutionFeatureController;
 use App\Http\Controllers\SolutionVideoController;
@@ -20,7 +22,16 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/page/{slug}', [PageController::class, 'show'])->name('pages.show');
 Route::view('/contact-us', 'frontend.contact')->name('contact');
 Route::post('/contact-us', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
-Route::get('/{slug}/videos', [SolutionController::class, 'videos'])->where('slug', '(?!admin/|hub/)[a-z0-9-]+')->name('solutions.videos');
+Route::get('/platforms', [DiscoveryController::class, 'index'])->name('platforms.index');
+Route::get('/platforms/{slug}', [DiscoveryController::class, 'show'])->name('platforms.show');
+Route::get('/solutions', [DiscoveryController::class, 'solutions'])->name('solutions');
+Route::get('/knowledge-centre', [DiscoveryController::class, 'knowledge'])->name('knowledge');
+Route::view('/about', 'frontend.about')->name('about');
+Route::view('/faq', 'frontend.faq')->name('faq');
+Route::get('/contact', fn () => to_route('contact', [], 301))->name('contact.alias');
+Route::get('/sitemap.xml', [PublicIndexController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [PublicIndexController::class, 'robots'])->name('robots');
+Route::get('/{slug}/videos', [DiscoveryController::class, 'videos'])->where('slug', '(?!admin/|hub/|login/|register/|dashboard/|profile/|storage/|assets/)[a-z0-9-]+')->name('solutions.videos');
 
 Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('/dashboard', fn () => to_route('profile.edit'))->name('dashboard');
