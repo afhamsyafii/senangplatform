@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
+use App\Identity\Audit;
+use App\Identity\Sessions;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 
-class VerifyEmailController extends Controller
+final class VerifyEmailController
 {
-    /**
-     * Mark the authenticated user's email address as verified.
-     */
     public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
-        }
+        DB::transaction(function () use ($request) {
+            $user = Sessions::locked($request);
+            abort_unless(hash_equals(sha1($user->email), $request->route('hash')), 403);
+            if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {
+                Audit::record('verified', $user);
+                event(new Verified($user));
+            }
+        });
 
-        if ($request->user()->markEmailAsVerified()) {
-            event(new Verified($request->user()));
-        }
-
-        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        return redirect('/dashboard?verified=1');
     }
 }

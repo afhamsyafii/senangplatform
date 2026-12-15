@@ -16,8 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(WebBoundary::class);
+        $middleware->redirectUsersTo('/profile');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['g-recaptcha-response', 'token']);
+        $exceptions->dontFlash(['g-recaptcha-response', 'token', 'code', 'recovery_code']);
         $exceptions->respond(WebBoundary::headers(...));
     })->create();

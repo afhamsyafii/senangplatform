@@ -27,10 +27,14 @@ final class WebBoundary
         }
 
         $response = self::headers($next($request));
-        if ($request->routeIs('home', 'pages.show', 'solutions.videos', 'contact', 'contact.store', 'platforms.*', 'knowledge', 'solutions', 'faq', 'about')) {
-            $policy = $response->headers->get('Content-Security-Policy');
-            $response->headers->set('Content-Security-Policy', $policy."; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/");
+        $public = $request->routeIs('home', 'pages.show', 'solutions.videos', 'contact', 'contact.store', 'platforms.*', 'knowledge', 'solutions', 'faq', 'about');
+        $policy = $response->headers->get('Content-Security-Policy')."; script-src 'self'";
+        if ($public) {
+            $policy .= ' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/';
+        } else {
+            $response->headers->set('Cache-Control', 'private, no-store');
         }
+        $response->headers->set('Content-Security-Policy', $policy);
 
         return $response;
     }

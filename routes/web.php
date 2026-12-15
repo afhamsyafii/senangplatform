@@ -16,6 +16,7 @@ use App\Http\Controllers\SolutionFeatureController;
 use App\Http\Controllers\SolutionVideoController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VideoCategoryController;
+use App\Http\Middleware\IdentitySession;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -33,14 +34,16 @@ Route::get('/sitemap.xml', [PublicIndexController::class, 'sitemap'])->name('sit
 Route::get('/robots.txt', [PublicIndexController::class, 'robots'])->name('robots');
 Route::get('/{slug}/videos', [DiscoveryController::class, 'videos'])->where('slug', '(?!admin/|hub/|login/|register/|dashboard/|profile/|storage/|assets/)[a-zA-Z0-9_-]+')->name('solutions.videos');
 
-Route::middleware(['auth', 'auth.session'])->group(function () {
+Route::middleware(['auth', IdentitySession::class])->group(function () {
     Route::get('/dashboard', fn () => to_route('profile.edit'))->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:6,1,profile')->name('profile.update');
+    Route::post('/profile/deletion', [ProfileController::class, 'deletion'])->middleware('throttle:5,1,delete')->name('deletion.request');
+    Route::delete('/profile/deletion', [ProfileController::class, 'deletion'])->middleware('throttle:5,1,cancel')->name('deletion.cancel');
+    Route::get('/profile/email/{id}/{token}', [ProfileController::class, 'replace'])->middleware(['signed', 'throttle:6,1,email'])->name('email.replace');
 });
 
-Route::middleware(['auth', 'can:access-admin'])->group(function () {
+Route::middleware(['auth', IdentitySession::class, 'can:access-admin'])->group(function () {
     Route::get('/admin/dashboard', [DashboardController::class, 'index'])
         ->name('admin.dashboard');
 

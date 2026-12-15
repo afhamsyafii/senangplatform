@@ -3,16 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Identity\Audit;
+use App\Identity\Notice;
+use App\Identity\Role;
+use App\Identity\Sessions;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
@@ -39,14 +44,22 @@ class ProfileController extends Controller
 
         try {
             $previous = DB::transaction(function () use ($request, $user, $staged) {
-                $profile = User::query()->lockForUpdate()->findOrFail($user->id);
+                $profile = Sessions::locked($request);
                 abort_if($profile->email !== $user->email, 409);
                 $previous = $profile->file_path;
-                $profile->fill($request->safe()->only(['name', 'email']));
-                if ($profile->isDirty('email')) {
-                    $profile->email_verified_at = null;
-                    $profile->setRememberToken(Str::random(60));
-                    DB::table('password_reset_tokens')->whereIn('email', [$user->email, $profile->email])->delete();
+                $profile->fill($request->safe()->only(['name']));
+                $next = mb_strtolower($request->input('email'));
+                if (User::keyFor($profile->email) !== User::keyFor($next)) {
+                    abort_unless($profile->matches($request->input('current_password')), 403);
+                    if (User::query()->where('email_key', User::keyFor($next))->exists()) {
+                        throw ValidationException::withMessages(['email' => 'Address unavailable.']);
+                    }
+                    $token = Str::random(64);
+                    $profile->pending_email = $next;
+                    $profile->pending_digest = hash('sha256', $next.'|'.$token);
+                    $link = URL::temporarySignedRoute('email.replace', now()->addMinutes(60), ['id' => $profile->id, 'token' => $token]);
+                    DB::afterCommit(fn () => Notice::deliver($next, new Notice('Confirm this address within 60 minutes.', $link)));
+                    Audit::record('email.request', $profile);
                 }
                 if ($staged) {
                     $profile->file_path = $staged;
@@ -66,7 +79,7 @@ class ProfileController extends Controller
             $this->removeUnusedImage($previous);
         }
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.edit')->with('status', 'Profile saved. Verify any new email before it replaces your current address.');
     }
 
     private function removeUnusedImage(?string $path): void
@@ -84,29 +97,45 @@ class ProfileController extends Controller
         }
     }
 
-    /**
-     * Delete the user's account.
-     */
-    public function destroy(Request $request): RedirectResponse
+    public function replace(Request $request, string $id, string $token): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
+        try {
+            $old = DB::transaction(function () use ($request, $id, $token) {
+                $user = Sessions::locked($request);
+                abort_unless((string) $user->id === $id && $user->pending_email && hash_equals((string) $user->pending_digest, hash('sha256', $user->pending_email.'|'.$token)), 403);
+                $old = $user->email;
+                $user->email = $user->pending_email;
+                $user->email_verified_at = now();
+                DB::table('password_reset_tokens')->where('email', $old)->delete();
+                Sessions::revoke($user, $request);
+                Audit::record('email.changed', $user);
 
-        $user = $request->user();
+                return $old;
+            });
+        } catch (UniqueConstraintViolationException) {
+            abort(409);
+        }
+        Notice::deliver($old, 'Your sign-in email was changed.');
 
-        DB::transaction(function () use ($user) {
-            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
-            if (! $user->delete()) {
-                abort(409);
+        return to_route('profile.edit')->with('status', 'Email updated. Other sessions signed out.');
+    }
+
+    public function deletion(Request $request): RedirectResponse
+    {
+        $cancel = $request->routeIs('deletion.cancel');
+        $request->validateWithBag('userDeletion', ['password' => 'required|string|max:1024', 'confirmation' => $cancel ? 'nullable' : 'accepted']);
+        DB::transaction(function () use ($request, $cancel) {
+            $user = Sessions::locked($request);
+            abort_unless($user->role === Role::Member && (bool) $user->deletion_requested_at === $cancel, 409);
+            if (! $user->matches($request->input('password'))) {
+                throw ValidationException::withMessages(['password' => __('auth.password')])->errorBag('userDeletion');
             }
+            $user->deletion_requested_at = $cancel ? null : now();
+            Sessions::revoke($user, $request);
+            Audit::record($cancel ? 'deletion.cancel' : 'deletion.request', $user);
         });
-        Auth::logoutCurrentDevice();
-        $this->removeUnusedImage($user->file_path);
+        Notice::deliver($request->user(),'Your account deletion request status changed.');
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
+        return to_route('profile.edit');
     }
 }
