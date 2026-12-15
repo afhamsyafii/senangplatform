@@ -6,7 +6,6 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 
 from playwright.sync_api import sync_playwright
 
@@ -33,7 +32,16 @@ def run(engine, directory):
             browser = launcher.launch(executable_path=os.getenv('BROWSER_PATH', launcher.executable_path))
             print(engine, browser.version, flush=True)
             page = browser.new_page()
-            page.set_default_timeout(5000)
+            page.set_default_timeout(9000)
+            if engine == 'chromium':
+                page.add_init_script("""
+                    window.lcp = window.cls = 0;
+                    new PerformanceObserver(list => window.lcp = list.getEntries().at(-1).startTime)
+                        .observe({type:'largest-contentful-paint', buffered:true});
+                    new PerformanceObserver(list => list.getEntries().forEach(entry => {
+                        if (!entry.hadRecentInput) window.cls += entry.value;
+                    })).observe({type:'layout-shift', buffered:true});
+                """)
             errors = []
             page.expose_function("recordCspViolation", lambda directive: errors.append(("CSP", directive)))
             page.add_init_script("""
@@ -53,39 +61,91 @@ def run(engine, directory):
                 page.set_viewport_size({'width':width,'height':850})
                 response=page.goto(origin+path)
                 assert response.status==expected,(path,response.status)
-                page.wait_for_timeout(260)
+                if expected == 200 and name not in ('login','profile'):
+                    assert "script-src 'self'" in response.headers['content-security-policy'], name
+                page.evaluate("document.fonts.ready")
+                page.wait_for_timeout(200)
                 actual=page.evaluate('document.documentElement.scrollWidth')
                 assert page.evaluate('Array.from(document.images).every(img => img.complete && img.naturalWidth > 0)'), (name,width,'broken image')
                 if actual>width:
                     errors.append((name,width,actual))
-                if engine=='chromium' and (name=='catalogue' or width==375):
+                if engine=='chromium' and width in (375,1440):
                     page.screenshot(path=output/f'{name}-{width}.png', full_page=True)
+                    if width == 1440 and name in ('home','catalogue','detail','faq','contact','knowledge','solutions','about'):
+                        print('lab',name,page.evaluate('[window.lcp,window.cls,performance.getEntriesByType("navigation")[0].loadEventEnd]'))
+                        if os.getenv('AXE_PATH'):
+                            page.evaluate(Path(os.environ['AXE_PATH']).read_text() + '\n;void 0')
+                            issues=page.evaluate("""async () => (await axe.run(document, {
+                                runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
+                            })).violations.map(v=>[v.id,v.nodes[0].target])""")
+                            print('axe',name,issues)
+                            if issues:
+                                errors.append((name,issues))
                 if expected==200:
                     page.keyboard.press('Tab')
                     assert page.evaluate("document.activeElement.matches(':focus-visible')"), (name,width,'keyboard')
             for w in widths:
                 check('/','empty',w)
-                assert page.locator('h1').inner_text()=='Application catalogue'
+                assert page.get_by_text('Application catalogue',exact=True).is_visible()
             password=secrets.token_urlsafe(24)
             subprocess.run(['php','-r',r"""
                 require 'vendor/autoload.php';
                 $app=require 'bootstrap/app.php';
                 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
                 $rows=require 'tests/Database/fixtures.php';
+                $rows['solutions'][0]['overview']='Explore sample lessons and compare teaching materials.';
+                foreach ([
+                    ['Ledger Studio','Accounting','Organise invoices and review monthly expenses.'],
+                    ['Team Notes','Productivity','Keep project notes and meeting decisions together.'],
+                    ['Market Desk','Commerce','Review orders and manage a digital storefront.'],
+                ] as [$name,$category,$description]) {
+                    $rows['solutions'][]=array_replace($rows['solutions'][0],['name'=>$name,'slug'=>Str::slug($name),'category'=>$category,'overview'=>$description]);
+                }
+                for ($i=1;$i<=13;$i++) {
+                    $rows['solutions'][]=array_replace($rows['solutions'][0],['slug'=>'unit-'.$i,
+                        'name'=>$i===13?str_repeat('LongTitle',12):'Practice Unit '.$i,'overview'=>'Practice resources for module '.$i.'.','logo_path'=>'missing.png']);
+                }
                 $rows['users'][0]['password']=password_hash(trim(fgets(STDIN)), PASSWORD_DEFAULT);
                 foreach ($rows as $table=>$records) foreach ($records as $record) DB::table($table)->insert($record);
             """],input=password,text=True,env=env,check=True)
             for w in widths:
-                check('/','catalogue',w)
-                for text in ['Demo description','RM 15.00','Website pending verification']:
+                check('/','home',w)
+                assert page.locator('footer a[href="/page/about"]').is_visible()
+                if w < 1001:
+                    page.locator('.menu').click()
+                    assert page.locator('#primary').is_visible()
+                    if engine=='chromium' and w==375:
+                        page.screenshot(path=output/'menu-375.png')
+                    page.keyboard.press('Escape')
+                    assert page.locator('.menu').evaluate("el=>el===document.activeElement")
+                page.locator('.hero .btn').first.click()
+                page.wait_for_url(origin+'/platforms')
+                check('/platforms','catalogue',w)
+                page.locator('[name=q]').fill('practice')
+                page.locator('[name=category]').select_option('Education')
+                page.locator('.filters button').click()
+                page.locator('.product').first.wait_for()
+                assert page.locator('.product').count()==12
+                page.locator('[name=q]').fill('')
+                page.locator('.filters button').click()
+                page.locator('a[rel=next]').click()
+                page.wait_for_url('**page=2*')
+                assert 'category=Education' in page.url
+                assert page.evaluate('document.documentElement.scrollWidth')<=w
+                check('/platforms?q=nomatch','empty-search',w)
+                assert page.get_by_text('No matching platforms').is_visible()
+                page.locator('.empty a').click()
+                page.locator('.product a').first.click()
+                page.wait_for_url(origin+'/platforms/demo')
+                check('/platforms/demo','detail',w)
+                for text in ['Demo description','RM 15.00','Website pending verification.']:
                     assert page.get_by_text(text,exact=True).first.is_visible(),text
                 assert page.locator('a[href*="unapproved.invalid"]').count()==0
-                page.locator('.yearlyBtn').first.click()
-                assert '150.00' in page.locator('.price-value').first.inner_text()
-                assert page.get_by_role('link',name='About',exact=True).get_attribute('href')=='/page/about'
-                for path in ['/', '/demo/videos']:
-                    if path!='/':
-                        check(path,'videos',w)
+                page.locator('button[value=yearly]').click()
+                assert '150.00' in page.locator('.price-value:visible').first.inner_text()
+                for path,name in [('/platforms/demo','detail'),('/','home'),('/demo/videos','videos')]:
+                    if name!='detail':
+                        check(path,name,w)
                     page.locator('[data-tutorial]').first.focus()
                     page.keyboard.press('Enter')
                     page.locator('dialog[open] iframe').wait_for()
@@ -94,10 +154,23 @@ def run(engine, directory):
                         page.screenshot(path=output/'modal-375.png')
                     page.keyboard.press('Escape')
                     page.locator('dialog[open]').wait_for(state='detached')
+                    assert page.locator('[data-tutorial]').first.evaluate("el=>el===document.activeElement")
+                check('/solutions','solutions',w)
+                check('/about','about',w)
+                check('/knowledge-centre','knowledge',w)
+                page.locator('[name=topic]').select_option(label='Lessons')
+                page.locator('.filters button').click()
+                page.get_by_text('Lesson one').wait_for()
+                check('/faq','faq',w)
+                page.locator('.list summary').first.focus()
+                page.keyboard.press('Enter')
+                assert page.locator('.list details[open]').count()==1
                 check('/page/about','page',w)
                 assert page.get_by_text('About our demo').is_visible()
                 check('/contact-us','contact',w)
                 page.get_by_label('Your Name').fill('Demo')
+                assert not page.locator('form.panel').evaluate('form=>form.checkValidity()')
+                assert page.locator('form.panel button').is_disabled()
                 check('/register','register',w,404)
                 check('/missing','error',w,404)
                 check('/login','login',w)
@@ -109,6 +182,19 @@ def run(engine, directory):
             for w in widths:
                 check('/profile','profile',w)
                 assert page.locator('#email').input_value()=='member@example.test'
+            if engine == "chromium":
+                for w in (900, 1280, 1920):
+                    check("/", "home", w)
+                    check("/platforms", "catalogue", w)
+                plain = browser.new_page(java_script_enabled=False, viewport={"width":375,"height":850})
+                plain.goto(origin+"/platforms")
+                plain.locator("[name=q]").fill("Ledger")
+                plain.locator(".filters button").click()
+                plain.get_by_text("Ledger Studio",exact=True).wait_for()
+                assert plain.locator(".product").count()==1
+                plain.goto(origin+"/platforms/demo")
+                assert plain.locator(".price-value:visible").count()==2
+                plain.close()
             browser.close()
             assert not errors, errors
     finally:

@@ -30,7 +30,8 @@ it('renders populated historical records safely without modifying them', functio
     DB::table('pricing_plans')->update(['cta_url' => 'javascript:unsafeMarker()']);
     DB::table('menu_items')->where('id', 2)->update(['url' => 'javascript:unsafeMarker()']);
     DB::table('company_details')->update(['facebook' => 'javascript:unsafeMarker()']);
-    $this->get('/')->assertOk()->assertSee('Website pending verification')->assertSee('RM 15.00')->assertSee('Sample overview')->assertSee('data-tutorial')->assertSee('<h3>Safe heading</h3>', false)->assertDontSee('unsafeMarker')->assertDontSee('openVideo(');
+    $this->get('/')->assertOk()->assertSee('Website pending verification')->assertSee('Sample overview')->assertSee('data-tutorial')->assertDontSee('unsafeMarker')->assertDontSee('openVideo(');
+    $this->get('/platforms/demo')->assertOk()->assertSee('Website pending verification')->assertSee('RM 15.00')->assertSee('Sample overview')->assertSee('data-tutorial')->assertSee('<h3>Safe heading</h3>', false)->assertDontSee('unsafeMarker')->assertDontSee('openVideo(');
     $this->get('/page/about')->assertOk()->assertSee('Safe heading')->assertDontSee('unsafeMarker');
     expect(DB::table('pages')->value('page_content'))->toBe($html);
     config(['platform.product_links' => ['demo' => ['https://unapproved.invalid/']]]);
