@@ -10,6 +10,7 @@
         "jenssegers/agent": "^2.6",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
+        "pragmarx/google2fa": "^9.0",
         "stevebauman/location": "^7.6",
         "symfony/html-sanitizer": "^7.4"
     },
