@@ -41,3 +41,14 @@ document.querySelectorAll('[data-billing]').forEach(group => {
     group.querySelector('[role=group]').hidden = false;
     select(buttons[0]);
 });
+
+document.querySelectorAll('.credential button').forEach(button => {
+    const field = document.getElementById(button.getAttribute('aria-controls'));
+    button.hidden = false;
+    button.addEventListener('click', () => {
+        const show = field.type === 'password';
+        field.type = show ? 'text' : 'password';
+        button.textContent = show ? 'Hide' : 'Show';
+        button.setAttribute('aria-pressed',String(show));
+    });
+});

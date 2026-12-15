@@ -50,7 +50,11 @@
                 <p class="kicker">Senang Hub</p>
                 <h2>{{ __('Your digital workspace, simplified.') }}</h2>
                 <p>{{ __('Coming in a future release.') }} {{ __('The planned personal dashboard will bring saved applications, recent visits and recommendations together.') }}</p>
-                <p>{{ __('Registration is closed. Your Senang sign-in covers your profile only. Single sign-on to external applications is unavailable.') }}</p>
+                @if(\App\Http\Controllers\Auth\RegisteredUserController::enabled())
+                <a href="{{ route('register') }}">Create a Senang account</a>
+                @else
+                <p>{{ __('Registration is closed. Existing members can manage their profile and account security. Single sign-on to external applications is unavailable.') }}</p>
+                @endif
             </div>
             <figure class="workspace">
                 <figcaption>{{ __('Coming in a future release — Concept preview.') }}</figcaption>
