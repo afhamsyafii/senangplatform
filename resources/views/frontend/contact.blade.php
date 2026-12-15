@@ -12,7 +12,7 @@
                 @if($company->$key)<p>{{ __($label) }} · {{ $company->$key }}</p>@endif
             @endforeach
             @if(in_array($company->map_embed,config('platform.map_links'),true) && App\Support\Destination::link($company->map_embed))
-                <a href="{{ $company->map_embed }}" rel="noopener noreferrer">{{ __('View map') }} ↗</a>
+                <a href="{{ $company->map_embed }}" rel="noopener noreferrer">{{ __('View map') }} <x-site.arrow/></a>
             @endif
         </div>
         <form action="{{ route('contact.store') }}" method="post" class="panel">

@@ -1,6 +1,6 @@
 @props(['title','description','parent'=>null,'filters'=>[]])
 @php
-    $canonical = App\Services\PublicCatalogue::url(request()->route()->getName(), request()->route()->parameters() + $filters);
+    $canonical = App\Services\PublicCatalogue::url(request()->route()->getName(), Arr::only(request()->route()->parameters(), ['slug']) + $filters);
     $company = App\Models\CompanyDetail::firstOrNew();
     $fullTitle = $title.' | Senang Platform';
 @endphp

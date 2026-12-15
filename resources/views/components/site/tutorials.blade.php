@@ -6,7 +6,7 @@
             <h3>{{ $video->title }}</h3>
             @if($video->description)<p>{{ Str::limit($video->description,160) }}</p>@endif
             @if($media = App\Services\PublicCatalogue::playable($video))
-                <a href="{{ $media }}" data-tutorial rel="noopener noreferrer" aria-label="{{ __('Play') }} — {{ $video->title }}">▷ {{ __('Play tutorial') }}</a>
+                <a href="{{ $media }}" data-tutorial rel="noopener noreferrer" aria-label="{{ __('Play tutorial') }} — {{ $video->title }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1L13 7 2 13Z"/></svg> {{ __('Play tutorial') }}</a>
             @else
                 <span>{{ __('Video unavailable') }}</span>
             @endif

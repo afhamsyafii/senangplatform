@@ -165,3 +165,12 @@ input::placeholder {color:#56677e}
 .usecase {border-top:1px solid var(--line)}
 button:disabled {background:#56647a;cursor:not-allowed}
 form small,[role=alert] {color:#ac2334}
+
+/* Sparse catalogues still need a useful reading width for a single entry. */
+.grid.three > .panel:only-child {grid-column:1/-1}
+.lesson:only-child {display:grid;grid-template-columns:1fr auto auto;align-items:center;column-gap:32px;row-gap:8px}
+.lesson:only-child :is(small,p) {grid-column:1/-1}
+.lesson:only-child p {grid-row:3}
+.lesson:only-child a:last-child {margin:0}
+.compact + section.wrap {padding-top:24px}
+@media(max-width:740px){.lesson:only-child {display:flex;align-items:start;gap:14px}}

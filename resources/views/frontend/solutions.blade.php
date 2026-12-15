@@ -5,6 +5,7 @@
         @forelse($groups as $category=>$items)
             <article class="split compact usecase">
                 <div><h2>{{ $category }}</h2>
+                    <p>{{ __('usecases')[mb_strtolower($category)] ?? __('Compare the published options for :category.',['category'=>$category]) }}</p>
                     <a href="{{ route('platforms.index',['category'=>$category]) }}">{{ __('Browse :category',['category'=>$category]) }} →</a>
                 </div>
                 <div>@foreach($items as $item)

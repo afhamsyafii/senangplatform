@@ -31,7 +31,7 @@
                 <a href="{{ route('solutions') }}">{{ __('Explore solutions') }} →</a>
             </div>
             <div class="topics">@foreach($categories as $category)
-                <a href="{{ route('platforms.index',['category'=>$category]) }}">{{ $category }} <span>↗</span></a>
+                <a href="{{ route('platforms.index',['category'=>$category]) }}">{{ $category }} <span><x-site.arrow/></span></a>
             @endforeach</div>
         </div></section>
     @endif
@@ -40,7 +40,7 @@
         <h2>{{ __('From a quick search to a closer look') }}</h2>
         <div class="grid three steps">
             <div><h3>{{ __('Browse as a guest') }}</h3>{{ __('Search by name or category without creating an account.') }}</div>
-            <div><h3>{{ __('Compare your options') }}</h3>{{ __('Check features, published prices and tutorials side by side in the catalogue.') }}</div>
+            <div><h3>{{ __('Compare your options') }}</h3>{{ __('Check features, published prices and tutorials on individual platform pages.') }}</div>
             <div><h3>{{ __('Visit the provider') }}</h3>{{ __('Follow a website link only where verified. Providers run their own services and may require a separate account.') }}</div>
         </div>
     </section>
