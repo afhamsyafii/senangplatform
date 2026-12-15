@@ -1,0 +1,86 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SolutionController;
+use App\Http\Controllers\SolutionFeatureController;
+use App\Http\Controllers\PricingPlanController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\CompanyDetailController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\MenuItemController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\SolutionVideoController;
+use App\Http\Controllers\VideoCategoryController;
+use App\Http\Middleware\TrackVisitor;
+use App\Http\Controllers\UserController;
+
+
+Route::middleware([TrackVisitor::class])->group(function () {
+
+    Route::get('/', function () {return view('frontend.home');});
+    Route::get('/page/{slug}', [PageController::class, 'show'])->name('pages.show');
+    Route::get('/contact-us', function () {return view('frontend.contact');});
+    Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
+    Route::get('/{slug}/videos', [SolutionController::class, 'videos']);
+});
+
+
+
+
+
+Route::middleware('auth')->group(function () {
+
+    
+    Route::get('/admin/dashboard', [DashboardController::class, 'index'])
+        ->name('admin.dashboard');
+
+    Route::resource('/admin/solutions', SolutionController::class);
+
+    Route::resource('admin/users', UserController::class); 
+
+    Route::get('/admin/solutions/{solution}/feature', [SolutionFeatureController::class,'index'])->name('feature.index');
+    Route::post('/admin/solutions/{solution}/feature', [SolutionFeatureController::class,'store'])->name('feature.store');
+    Route::put('/admin/solutions/{solution}/feature/{solutionFeature}', [SolutionFeatureController::class, 'update'])->name('feature.update');
+    Route::delete('/admin/solutions/{solution}/feature/{solutionFeature}', [SolutionFeatureController::class, 'destroy'])->name('feature.destroy');
+
+    Route::get('/admin/solutions/{solution}/pricing', [PricingPlanController::class,'index'])->name('pricing.index');
+    Route::post('/admin/solutions/{solution}/pricing', [PricingPlanController::class,'store'])->name('pricing.store');
+    Route::put('/admin/solutions/{solution}/pricing/{plan}', [PricingPlanController::class,'update'])->name('pricing.update');
+    Route::delete('/admin/solutions/{solution}/pricing/{plan}', [PricingPlanController::class,'destroy'])->name('pricing.destroy');
+
+    Route::get('/admin/solutions/{id}/videos', [SolutionVideoController::class, 'index'])->name('videos.index');
+    Route::post('/admin/solutions/{id}/videos', [SolutionVideoController::class, 'store'])->name('videos.store');
+    Route::put('/admin/videos/{video}', [SolutionVideoController::class, 'update'])->name('videos.update');
+    Route::delete('/admin/videos/{video}', [SolutionVideoController::class, 'destroy'])->name('videos.destroy');
+
+
+
+    Route::get('admin/company-setting', [CompanyDetailController::class, 'index'])->name('company_setting.index');
+    Route::post('admin/company-setting', [CompanyDetailController::class,'update'])->name('company_setting.update');
+
+    Route::resource('admin/pages', PageController::class);
+    Route::resource('admin/pages', PageController::class)->names('pages');
+
+    Route::resource('admin/menus', MenuController::class);
+
+    Route::resource('admin/video-category', VideoCategoryController::class);
+
+    Route::get('admin/menus/{menu}/items', [MenuItemController::class, 'index'])->name('menu.items.index');
+    Route::get('admin/menus/{menu}/items/create', [MenuItemController::class, 'create'])->name('menu.items.create');
+    Route::post('admin/menu-items', [MenuItemController::class, 'store'])->name('menu.items.store');
+    Route::get('admin/menu-items/{menuItem}/edit', [MenuItemController::class, 'edit'])->name('menu.items.edit');
+    Route::put('admin/menu-items/{menuItem}', [MenuItemController::class, 'update'])->name('menu.items.update');
+    Route::delete('admin/menu-items/{menuItem}', [MenuItemController::class, 'destroy'])->name('menu.items.destroy');
+
+    Route::get('admin/contacts', [ContactController::class, 'index'])->name('admin.contacts.index');
+    Route::get('admin/contacts/{id}', [ContactController::class, 'show'])->name('admin.contacts.show');
+    Route::delete('admin/contacts/{id}', [ContactController::class, 'destroy'])->name('admin.contacts.destroy');
+
+    Route::get('admin/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('admin/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('admin/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
