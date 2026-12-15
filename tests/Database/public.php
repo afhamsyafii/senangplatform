@@ -99,8 +99,8 @@ try {
     foreach ([['is_active' => false], ['is_active' => true, 'deleted_at' => now()]] as $state) {
         DB::table('pages')->update($state);
         $visit('/page/about', [], ['About our demo'], 404);
-        $visit('/',[],['/page/about']);
-        $visit('/sitemap.xml',[],['/page/about']);
+        $visit('/', [], ['/page/about']);
+        $visit('/sitemap.xml', [], ['/page/about']);
     }
 } finally {
     $db->rollBack();
