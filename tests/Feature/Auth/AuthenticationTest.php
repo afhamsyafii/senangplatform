@@ -34,7 +34,14 @@ test('users can not authenticate with invalid password', function () {
 test('users can logout', function () {
     $user = User::factory()->create();
 
-    $response = $this->actingAs($user)->post('/logout');
+    $this->actingAs($user)->withSession(['private_marker' => true]);
+    $id = session()->getId();
+    $token = session()->token();
+    $response = $this->post('/logout');
+
+    $response->assertSessionMissing('private_marker');
+    expect(session()->getId())->not->toBe($id);
+    expect(session()->token())->not->toBe($token);
 
     $this->assertGuest();
     $response->assertRedirect('/');

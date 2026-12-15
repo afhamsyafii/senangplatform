@@ -35,6 +35,11 @@ def run(engine, directory):
             page = browser.new_page()
             page.set_default_timeout(5000)
             errors = []
+            page.expose_function("recordCspViolation", lambda directive: errors.append(("CSP", directive)))
+            page.add_init_script("""
+                window.addEventListener("securitypolicyviolation", event =>
+                    window.recordCspViolation(event.violatedDirective));
+            """)
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and '404' not in m.text else None)
             page.on('response', lambda r: errors.append(r.url) if r.status>=400 and r.url not in [origin+'/register',origin+'/missing'] else None)

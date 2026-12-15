@@ -76,3 +76,13 @@ it('keeps seed data empty and enforces unique email on isolated sqlite', functio
     expect(fn () => User::factory()->create(['email' => $user->email]))
         ->toThrow(UniqueConstraintViolationException::class);
 });
+
+it('rejects tokenless submissions from other origins with security headers', function (string $site) {
+    $this->app['env'] = 'local';
+    $response = $this->post('/contact-us', [], ['Sec-Fetch-Site' => $site]);
+    $response->assertStatus(419)
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'DENY')
+        ->assertHeader('Referrer-Policy', 'no-referrer');
+    expect($response->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'none'");
+})->with(['same-site', 'cross-site']);
