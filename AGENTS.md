@@ -11,3 +11,7 @@ Never commit secrets, user data or logs. Preserve existing migrations and data. 
 ## Phase 01A
 
 Review docs/assessment/owner-decisions.md and docs/security/phase-01a-security-review.md. Keep registration off by default, admin denied and tracking detached. Require EditorialHtml for stored markup and Destination for links, assets and tutorials. No script interpolation, user HTML sinks or bulk content rewriting. Preserve migration IDs and require schema comparisons before any historical correction. Run tests/Database/verify.sh only as supplied against its own disposable targets. Never run verify.php directly. Verify the three browser engines and scan tracked history with redaction before submission. Do not enable roles or memberships without a prior deletion-policy gate. Keep the PR draft pending explicit approval.
+
+## Phase 01B
+
+Use Laravel 13 on PHP 8.4 with Pest 4 and the committed locks. Follow [upgrade evidence](docs/testing/phase-01b-test-report.md). Preserve PHP session encoding and cache object restrictions. Review session continuity before changing any related settings. Require owner confirmation of external deployment isolation before merging. Keep production unchanged.

@@ -1,11 +1,11 @@
-# Phase 01 • reassessed after [Phase 01A](phase-01a-remediation-report.md)
+# Phase 01 • reassessed after [Phase 01B](phase-01b-closeout-report.md)
 
 ## A. Executive verdict
 
 |Decision|Verdict|Basis|
 |---|---|---|
 |Owner review|GO|Review evidence and outstanding policy gates.|
-|Merge|NO-GO|Require owner acceptance of staff lockout, scope and CI.|
+|Merge|NO-GO|Require owner acceptance of staff lockout, scope, CI and confirmation of external deployment isolation.|
 |Production|NO-GO|No approved infrastructure, data migration, privacy review or restore rehearsal.|
 |Phase 02 implementation|NO-GO|Explicit approval, content and URL decisions pending.|
 
@@ -19,7 +19,7 @@ Scenario A preserved the existing catalogue. The public homepage confirmed confl
 
 ## D. Architecture
 
-Laravel 12 on PHP 8.4 with Blade, Tailwind, Alpine, Vite and relational storage. See [module boundaries](../architecture/overview.md), [seven decisions](../adr/README.md), [application inventory](../assessment/application-inventory.md) and [operating checks](../operations/deployment.md). Hub and ID are configurable working names only.
+Laravel 13.46.0 on PHP 8.4 with Blade, Tailwind, Alpine, Vite and relational storage. See [module boundaries](../architecture/overview.md), [seven decisions](../adr/README.md), [application inventory](../assessment/application-inventory.md) and [operating checks](../operations/deployment.md). Hub and ID are configurable working names only.
 
 ## E. Change inventory
 
@@ -35,7 +35,7 @@ Host, TLS, key, CSRF, error, admin and header controls exercised. Final Composer
 
 ## H. Results
 
-71 passed, 419 assertions, zero skipped. [Phase 01A commands, limitations and screenshots](../testing/phase-01a-test-report.md).
+[Phase 01B](../testing/phase-01b-test-report.md) passed 73 tests with 438 assertions and 189 database checks. Previous evidence follows. [Phase 01A commands, limitations and screenshots](../testing/phase-01a-test-report.md).
 
 ## I. Acceptance criteria
 
@@ -44,7 +44,7 @@ Host, TLS, key, CSRF, error, admin and header controls exercised. Final Composer
 |AC-01|Actual repository state is documented.|PASS|Repository assessment and Git history|
 |AC-02|Existing application assessment is completed where source code is available.|PASS|Route, dependency and schema inventory|
 |AC-03|Migration versus greenfield implementation decision is documented.|PASS|ADR-001 incremental extension|
-|AC-04|Supported technology stack is selected and justified.|PARTIAL|ADR-002, Laravel support ends February 2027, hosting and lifecycle approval open|
+|AC-04|Supported technology stack is selected and justified.|PARTIAL|ADR-002, Laravel 13 security support through 17 March 2028, hosting and lifecycle approval open|
 |AC-05|Application can run in a documented safe development environment.|PASS|README, local Chromium and HTTP checks|
 |AC-06|Dependency lockfiles are present where applicable.|PASS|Composer and npm locks|
 |AC-07|Modular architecture is documented.|PASS|Architecture overview and ADR-003|
@@ -62,8 +62,8 @@ Host, TLS, key, CSRF, error, admin and header controls exercised. Final Composer
 |AC-19|Reusable layout and design system conventions are established.|PASS|Foundation shell, empty state, tokens and existing form components|
 |AC-20|Foundational public interface builds and renders successfully.|PASS|Vite build and two home states in Pest|
 |AC-21|Responsive and accessibility smoke checks are performed where tooling permits.|PASS|Chromium, Firefox and WebKit at five widths|
-|AC-22|Automated tests pass in the supported test environment.|PASS|71 Pest tests passed|
-|AC-23|Frontend assets compile successfully.|PASS|Vite 66 modules|
+|AC-22|Automated tests pass in the supported test environment.|PASS|73 Pest tests passed|
+|AC-23|Frontend assets compile successfully.|PASS|Vite 68 modules|
 |AC-24|Formatting and applicable static analysis checks pass.|PASS|Changed PHP Pint and scoped PHPStan pass|
 |AC-25|Dependency audit results are documented.|PASS|Updated audits and vendor exclusions recorded|
 |AC-26|CI foundation is prepared and its execution status recorded.|PASS|Actionlint passed, remote state in delivery message|

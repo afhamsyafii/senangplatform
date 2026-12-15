@@ -2,6 +2,10 @@
 
 Phase 01 extends the Senang public catalogue as one Laravel application. The existing site renders for active solutions. A new database shows a catalogue empty state. Admin access is locked. Personal profiles and existing Breeze routes are separate from the future Hub. No external login, entitlement or launch service exists.
 
+## Phase 01B lifecycle review
+
+Laravel 13.46.0 runs on PHP 8.4 with Pest 4. See the [closeout](docs/implementation/phase-01b-closeout-report.md), [regression results](docs/testing/phase-01b-test-report.md) and [deployment gates](docs/operations/deployment.md). Keep the PR draft until owner review. Production deployment remains prohibited.
+
 ## Local development
 
 Use PHP 8.4 CLI with DOM, mbstring, PDO SQLite, fileinfo, XML and standard Laravel extensions, current Composer 2, Node 24 LTS and npm. On the prepared cloud machine first run `source /workspace/php-local/activate` in each Bash shell. Use a patched Composer (2.11.4 tested). From the repository root on a **new local checkout** with no inherited database overrides:

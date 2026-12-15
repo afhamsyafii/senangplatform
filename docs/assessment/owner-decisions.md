@@ -10,3 +10,14 @@ No owner approval is implied by a passing check. SP2-SRS-001 v0.1 remains “Dra
 |Product and independent security reviewer|No approved software destinations. No provider trust.|Confirm official providers, exact website, CTA, support, registration and login URLs separately. Resolve Brain. Require independent version approval or audited manual gate.|
 |Privacy|No automatic cleanup.|Review purposes, processors and transfer rules. Proposed launch 90 days, audit 365 days, support 12 months after closure and backups 30 days.|
 |Hosting|Representative engines passed only.|Confirm deployed revision, schema and PHP, patch window, HTTPS/proxies, private storage, upload execution denial, CAPTCHA, SMTP, workers, restore, monitoring and incident owners. See deployment checklist.|
+
+## Phase 01B review
+
+**Confirmed scope** covers the Laravel 13 development upgrade, isolated verification and draft PR update. No product policy, SRS revision, merge or release approval is recorded.
+
+**Recommendations awaiting decision**
+
+- Use Senang Platform as the brand, Senang Hub for the registered-user workspace and Senang ID for the future identity service.
+- Retain a modular monolith on Laravel 13 and PHP 8.4. Confirm hosting compatibility and the patch owner.
+- Keep public registration disabled until Phase 03 review. Keep all administrative routes locked and the production website unchanged. Confirm staff continuity and [external deployment isolation](../operations/deployment.md) before a development merge.
+- Verify and approve each application destination explicitly. Keep visitor tracking and SSO disabled. Decide privacy, retention and operational policies separately.
