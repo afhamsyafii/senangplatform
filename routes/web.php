@@ -37,11 +37,11 @@ Route::get('/{slug}/videos', [DiscoveryController::class, 'videos'])->where('slu
 Route::middleware(['auth', IdentitySession::class])->group(function () {
     Route::get('/dashboard', fn () => to_route('profile.edit'))->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:6,1,profile')->name('profile.update');
-    Route::post('/profile/deletion', [ProfileController::class, 'deletion'])->middleware('throttle:5,1,delete')->name('deletion.request');
-    Route::delete('/profile/deletion', [ProfileController::class, 'deletion'])->middleware('throttle:5,1,cancel')->name('deletion.cancel');
-    Route::get('/profile/email/{id}/{token}', [ProfileController::class, 'confirmation'])->middleware(['signed', 'throttle:10,1,email-view'])->name('email.replace');
-    Route::post('/profile/email/{id}/{token}', [ProfileController::class, 'replace'])->middleware(['signed', 'throttle:6,1,email'])->name('email.commit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->middleware('identity.limit:6,profile')->name('profile.update');
+    Route::post('/profile/deletion', [ProfileController::class, 'deletion'])->middleware('identity.limit:5,delete')->name('deletion.request');
+    Route::delete('/profile/deletion', [ProfileController::class, 'deletion'])->middleware('identity.limit:5,cancel')->name('deletion.cancel');
+    Route::get('/profile/email/{id}/{token}', [ProfileController::class, 'confirmation'])->middleware(['signed', 'identity.limit:10,email-view'])->name('email.replace');
+    Route::post('/profile/email/{id}/{token}', [ProfileController::class, 'replace'])->middleware(['signed', 'identity.limit:6,email'])->name('email.commit');
 });
 
 Route::middleware(['auth', IdentitySession::class, 'can:access-admin'])->group(function () {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Identity\Attempts;
 use App\Identity\Audit;
 use App\Identity\Factors;
 use App\Identity\Sessions;
@@ -11,7 +12,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 final class AuthenticatedSessionController
@@ -26,10 +26,10 @@ final class AuthenticatedSessionController
         $request->validate(['email' => 'required|string|email|max:255', 'password' => 'required|string|max:1024']);
         $key = User::keyFor($request->input('email'));
         $limit = 'primary:'.$key;
-        if (RateLimiter::tooManyAttempts($limit, 5)) {
-            $this->failed('login.limit');
+        if (! Attempts::reserve($limit, 5)) {
+            $this->failed('login.limit', target: User::query()->where('email_key', $key)->first());
         }
-        RateLimiter::hit($limit, 60);
+
         $user = DB::transaction(function () use ($key, $request) {
             /** @var User|null $user */
             $user = User::query()->where('email_key', $key)->lockForUpdate()->first();
@@ -56,9 +56,8 @@ final class AuthenticatedSessionController
             return $user;
         });
         if (! $user) {
-            $this->failed('login');
+            $this->failed('login', target: User::query()->where('email_key', $key)->first());
         }
-        RateLimiter::clear($limit);
 
         return $user->totp_secret ? to_route('challenge') : redirect(Sessions::intended($request));
     }
@@ -76,19 +75,20 @@ final class AuthenticatedSessionController
         }
         $request->validate(['code' => 'required|string|max:64']);
         $key = 'challenge:'.$id;
-        if (RateLimiter::tooManyAttempts($key, 5)) {
+        if (! Attempts::reserve($key, 5, 300)) {
             $request->session()->forget('challenge');
-            $this->failed('challenge.limit', 'code');
+            $this->failed('challenge.limit', 'code', User::query()->find($id));
         }
-        RateLimiter::hit($key, 300);
-        $ok = DB::transaction(function () use ($request, $id, $version) {
+
+        $ok = DB::transaction(function () use ($request, $id, $version, $until) {
             /** @var User|null $user */
             $user = User::query()->lockForUpdate()->find($id);
-            if (! $user || ! $user->eligible() || $user->auth_version !== $version || ! Factors::consume($user, $request->input('code'), true)) {
+            if (now()->timestamp >= $until || ! $user || ! $user->eligible() || $user->auth_version !== $version || ! Factors::consume($user, $request->input('code'), true)) {
                 Audit::record('challenge', $user, false);
 
                 return false;
             }
+            $request->session()->put('via_recovery', strlen($request->input('code')) === 32);
             Sessions::login($request, $user, true);
 
             return true;
@@ -96,14 +96,13 @@ final class AuthenticatedSessionController
         if (! $ok) {
             throw ValidationException::withMessages(['code' => 'Invalid or expired code.']);
         }
-        RateLimiter::clear($key);
 
         return redirect(Sessions::intended($request));
     }
 
-    private function failed(string $event, string $field = 'email'): never
+    private function failed(string $event, string $field = 'email', ?User $target = null): never
     {
-        Audit::record($event, null, false);
+        Audit::record($event, $target, false);
         throw ValidationException::withMessages([$field => __('auth.failed')]);
     }
 

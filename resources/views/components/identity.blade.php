@@ -28,6 +28,9 @@
         @endauth
     </div>
     <div class="panel">
+        @if(session('via_recovery'))
+            <p role="status">You signed in with a recovery code. To change your authenticator or replace recovery codes, you still need a fresh authenticator code. If you lost the device, contact support for private review.</p>
+        @endif
         @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
         @foreach($errors->getBags() as $bag)
             @if($bag->any())<div role="alert"><ul>@foreach($bag->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>@endif

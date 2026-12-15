@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Identity\Attempts;
 use App\Identity\Audit;
 use App\Identity\Factors;
 use App\Identity\Notice;
@@ -27,7 +28,7 @@ final class NewPasswordController
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate(['token' => 'required|string|max:256', 'email' => 'required|string|email|max:255', 'password' => Factors::rules()]);
-        $user = DB::transaction(function () use ($data) {
+        $user = ! Attempts::reserve('reset:'.User::keyFor($data['email']), 5) ? null : DB::transaction(function () use ($data) {
             /** @var User|null $user */
             $user = User::query()->where('email_key', User::keyFor($data['email']))->lockForUpdate()->first();
             if (! $user?->eligible()) {

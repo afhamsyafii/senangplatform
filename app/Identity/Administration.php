@@ -4,19 +4,17 @@ namespace App\Identity;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
 
 final class Administration
 {
     public function apply(int $actorId, int $targetId, string $action, #[\SensitiveParameter] string $password, #[\SensitiveParameter] string $code, ?Role $role = null): bool
     {
         $key = "operator:$actorId";
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            Audit::record('operator.limit', null, false);
+        if (! Attempts::reserve($key, 5, 300)) {
+            Audit::record('operator.limit', User::query()->find($targetId), false, User::query()->find($actorId));
 
             return false;
         }
-        RateLimiter::hit($key, 300);
 
         return DB::transaction(function () use ($actorId, $targetId, $action, $password, $code, $role) {
             $control = DB::table('identity_control')->where('id', 1)->lockForUpdate()->firstOrFail();

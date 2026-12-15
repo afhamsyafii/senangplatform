@@ -1,6 +1,7 @@
 parameters:
     level: 5
     paths:
+        - app/Http/Middleware/IdentityBudget.php
         - app/Identity
         - app/Http/Controllers/Auth
         - app/Http/Controllers/ProfileController.php

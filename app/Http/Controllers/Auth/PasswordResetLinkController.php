@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Identity\Attempts;
 use App\Identity\Audit;
 use App\Identity\Notice;
 use App\Models\User;
@@ -24,7 +25,7 @@ final class PasswordResetLinkController
         $request->validate(['email' => 'required|string|email|max:255']);
         (new Timebox)->call(function () use ($request) {
             try {
-                if (Notice::available()) {
+                if (Notice::available() && Attempts::reserve('forgot:'.User::keyFor($request->input('email')), 5)) {
                     DB::transaction(function () use ($request) {
                         /** @var User|null $user */
                         $user = User::query()->where('email_key', User::keyFor($request->input('email')))->lockForUpdate()->first();

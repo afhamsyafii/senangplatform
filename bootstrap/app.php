@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\IdentityBudget;
 use App\Http\Middleware\WebBoundary;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(WebBoundary::class);
+        $middleware->alias(['identity.limit' => IdentityBudget::class]);
         $middleware->redirectUsersTo('/profile');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
