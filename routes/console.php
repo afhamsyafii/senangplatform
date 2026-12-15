@@ -2,6 +2,7 @@
 
 use App\Identity\Administration;
 use App\Identity\Role;
+use App\Identity\Sessions;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 
@@ -38,3 +39,19 @@ Artisan::command('identity:manage {action} {actor} {target} {--role=}', function
 
     return $ok ? 0 : 1;
 })->purpose('Apply a privately authorised identity change');
+
+Artisan::command('identity:expired {user} {--apply}', function () {
+    $id = $this->argument('user');
+    if (! app()->environment('testing', 'local') || ! ctype_digit($id) || (int) $id < 1) {
+        return 1;
+    }
+    $expired = Sessions::expiredFor((int) $id);
+    if (! $this->option('apply')) {
+        $this->line('Expired grants eligible for removal: '.$expired->count());
+
+        return 0;
+    }
+    $this->line('Removed expired grants: '.$expired->delete());
+
+    return 0;
+})->purpose('Preview expired grants for one synthetic identity. No scheduled cleanup.');

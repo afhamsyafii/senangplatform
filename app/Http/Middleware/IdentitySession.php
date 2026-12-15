@@ -16,7 +16,7 @@ final class IdentitySession
 
             return to_route('login');
         }
-        Sessions::active($user)->where('reference', $request->session()->get('identity_ref'))->update(['seen' => now()->timestamp]);
+        Sessions::active($user)->where('reference', $request->session()->get('identity_ref'))->where('seen', '<', now()->timestamp)->update(['seen' => now()->timestamp]);
         if ($user->deletion_requested_at && ! $request->routeIs('profile.edit', 'deletion.cancel', 'logout', 'password.confirm*')) {
             abort(403);
         }

@@ -12,6 +12,7 @@
             </details>
             <a href="{{ route('contact') }}" @if(request()->routeIs('contact')) aria-current="page" @endif>{{ __('Contact') }}</a>
         </nav>
-        <a class="btn signin" href="{{ auth()->check() ? route('profile.edit') : route('login') }}">{{ auth()->check() ? __('Profile') : __('Sign in') }} <span aria-hidden="true"><x-site.arrow/></span></a>
+        @php($signedIn = auth()->check() && \App\Identity\Sessions::valid(request(), auth()->user()))
+        <a class="btn signin" href="{{ $signedIn ? route('profile.edit') : route('login') }}">{{ $signedIn ? __('Profile') : __('Sign in') }} <span aria-hidden="true"><x-site.arrow/></span></a>
     </div>
 </header>

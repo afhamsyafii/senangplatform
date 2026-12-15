@@ -35,6 +35,12 @@ final class Sessions
             ->where('seen', '>', now()->subMinutes($u->role === Role::Member ? 120 : 30)->timestamp);
     }
 
+    public static function expiredFor(int $userId): Builder
+    {
+        // A conservative cutoff also protects recently demoted users.
+        return DB::table('identity_sessions')->where('user_id', $userId)->where('seen', '<=', now()->subMinutes(120)->timestamp);
+    }
+
     public static function valid(Request $r, User $u): bool
     {
         return $u->eligible() && self::active($u)->where('reference', $r->session()->get('identity_ref'))->exists();
