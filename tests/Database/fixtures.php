@@ -2,7 +2,7 @@
 
 // Synthetic records only. Shared by the disposable database and browser checks.
 return [
-    'users' => [['name' => 'Test Member', 'email' => 'member@example.test', 'password' => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT)]],
+    'users' => [['email_key' => hash('sha256', 'member@example.test'), 'name' => 'Test Member', 'email' => 'member@example.test', 'password' => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT)]],
     'solutions' => [['name' => 'Demo Suite', 'slug' => 'demo', 'category' => 'Education', 'overview' => 'Sample overview', 'solution_content' => '<p><strong>Demo description</strong></p>', 'theme_color' => '#163fcc', 'solution_url' => 'https://unapproved.invalid/']],
     'solution_features' => [['solution_id' => 1, 'feature_name' => 'Reporting']],
     'pricing_plans' => [['solution_id' => 1, 'plan_name' => 'Standard', 'monthly_price' => 15, 'yearly_price' => 150, 'cta_url' => '/contact-us']],

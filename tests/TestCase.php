@@ -2,11 +2,24 @@
 
 namespace Tests;
 
+use App\Identity\Sessions;
+use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use LogicException;
 
 abstract class TestCase extends BaseTestCase
 {
+    public function actingAs(Authenticatable $user, $guard = null)
+    {
+        if ($user instanceof User) {
+            request()->setLaravelSession(app('session.store'));
+            Sessions::bind(request(), $user, false);
+        }
+
+        return parent::actingAs($user, $guard);
+    }
+
     public function createApplication()
     {
         $app = parent::createApplication();

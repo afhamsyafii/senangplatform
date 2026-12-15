@@ -38,7 +38,7 @@ $ledger = fn () => DB::table('migrations')->orderBy('migration')->pluck('migrati
 $names = array_map(fn ($path) => basename($path, '.php'), glob("$legacy/*.php"));
 $verify = function () use ($fixtures, $ledger, $names) {
     runMigration('migrate:status');
-    checkDatabase($ledger() === $names, 'complete original ledger');
+    checkDatabase($ledger() === [...$names, '2026_04_01_000001_extend_identity'], 'complete original ledger');
     foreach (array_keys($fixtures) as $table) {
         checkDatabase(Schema::hasTable($table), $table);
     }
@@ -49,12 +49,20 @@ $verify = function () use ($fixtures, $ledger, $names) {
 $seed = function () use ($fixtures) {
     foreach ($fixtures as $table => $rows) {
         foreach ($rows as $row) {
+            if ($table === 'users' && ! Schema::hasColumn('users', 'email_key')) {
+                unset($row['email_key']);
+            }
             DB::table($table)->insert($row);
         }
     }
 };
 $snapshot = function () use ($fixtures) {
-    return json_encode(array_map(fn ($t) => DB::table($t)->orderBy('id')->get()->all(), array_keys($fixtures)), JSON_THROW_ON_ERROR);
+    static $columns = [];
+    foreach (array_keys($fixtures) as $t) {
+        $columns[$t] ??= Schema::getColumnListing($t);
+    }
+
+    return json_encode(array_map(fn ($t) => DB::table($t)->select($columns[$t])->orderBy('id')->get()->all(), array_keys($fixtures)), JSON_THROW_ON_ERROR);
 };
 $rollback = function () {
     runMigration('migrate:reset');
@@ -82,6 +90,14 @@ foreach ($paths as $path) {
 }
 $seed();
 $before = $snapshot();
+$collision = DB::table('users')->insertGetId(['name' => 'Duplicate', 'email' => ' MEMBER@example.test', 'password' => $fixtures['users'][0]['password']]);
+try {
+    (require database_path('migrations/2026_04_01_000001_extend_identity.php'))->up();
+    throw new LogicException('collision accepted');
+} catch (RuntimeException $error) {
+    checkDatabase(str_contains($error->getMessage(), 'collision') && ! Schema::hasColumn('users', 'email_key'), 'collision blocks before DDL');
+}
+DB::table('users')->where('id', $collision)->delete();
 runMigration('migrate');
 runMigration('migrate');
 $verify();
@@ -110,3 +126,6 @@ checkDatabase($before === $snapshot(), 'transaction rollback');
 if ($db->getDriverName() === 'mysql') {
     require __DIR__.'/public.php';
 }
+
+require __DIR__.'/identity.php';
+touch(dirname($legacy, 2).'/verified');

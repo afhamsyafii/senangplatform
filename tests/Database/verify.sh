@@ -28,3 +28,5 @@ case "${1:-sqlite}" in
 esac
 git archive 45f5ce4e850ae3e9f41cb5e824f0895b80496226 database/migrations | tar -x -C "$dir"
 php tests/Database/verify.php "$dir/database/migrations"
+# Laravel's console exception renderer can exit successfully after a failed assertion.
+test -e "$dir/verified"
