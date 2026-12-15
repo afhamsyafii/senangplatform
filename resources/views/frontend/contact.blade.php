@@ -24,7 +24,7 @@
                 <div>
                     <label for="{{ $key }}">{{ __($label) }}</label>
                     @if($type==='textarea')
-                        <textarea required name="message" id="message" rows="5" maxlength="5000" aria-describedby="message-error"></textarea>
+                        <textarea required name="message" id="message" rows="5" maxlength="5000" aria-describedby="message-error">{{ is_string(old('message')) ? old('message') : '' }}</textarea>
                     @else
                         <input required name="{{ $key }}" id="{{ $key }}" type="{{ $type }}" maxlength="{{ $max }}" value="{{ is_string(old($key)) ? old($key) : '' }}" aria-describedby="{{ $key }}-error">
                     @endif

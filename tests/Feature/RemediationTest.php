@@ -160,3 +160,30 @@ it('does not send password reset tokens to the log mailer', function () {
     $this->post('/forgot-password', ['email' => $user->email])->assertSessionHas('status');
     Notification::assertNothingSent();
 });
+
+it('restores a lengthy enquiry after other validation errors without the CAPTCHA token', function () {
+    $message = str_repeat('Hello', 1000);
+    $this->from('/contact-us')->post('/contact-us', array_replace($this->fields, ['message' => $message, 'email' => 'invalid']))
+        ->assertSessionHasErrors('email')->assertSessionMissing('_old_input.g-recaptcha-response');
+    $this->get('/contact-us')->assertOk()->assertSee('maxlength="5000"', false)
+        ->assertSee('>'.$message.'</textarea>', false)->assertSee('value="Pricing"', false)->assertDontSee('synthetic-response');
+    Http::assertNothingSent();
+});
+
+it('restores an escaped enquiry after a CAPTCHA failure', function () {
+    Http::fake(['https://www.google.com/recaptcha/api/siteverify' => Http::response(['success' => false])]);
+    $message = '</textarea><script>alert("synthetic")</script>';
+    $this->post('/contact-us', array_replace($this->fields, ['message' => $message]))
+        ->assertSessionHasErrors('captcha')->assertSessionMissing('_old_input.g-recaptcha-response');
+    $this->get('/contact-us')->assertOk()->assertSee('>'.e($message).'</textarea>', false)
+        ->assertDontSee($message, false)->assertDontSee('synthetic-response');
+    $this->assertDatabaseCount('contacts', 0);
+});
+
+it('does not echo array-valued messages following validation', function () {
+    $this->from('/contact-us')->post('/contact-us', array_replace($this->fields, ['message' => ['array-marker']]))
+        ->assertSessionHasErrors('message')->assertSessionMissing('_old_input.g-recaptcha-response');
+    $this->get('/contact-us')->assertOk()->assertSee('aria-describedby="message-error"></textarea>', false)
+        ->assertDontSee('array-marker')->assertDontSee('synthetic-response');
+    Http::assertNothingSent();
+});
