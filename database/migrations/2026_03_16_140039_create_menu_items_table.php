@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('parent_id')->nullable()->constrained('menu_items')->onDelete('cascade');
             $table->integer('sort_order')->default(0);
             $table->string('url')->nullable();
-            $table->foreignId('page_id')->nullable()->constrained('pages')->nullOnDelete();
+            $table->foreignId('page_id')->nullable();
             $table->boolean('visibility')->default(true);
             $table->timestamps();
         });

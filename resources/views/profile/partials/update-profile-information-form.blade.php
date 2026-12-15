@@ -13,7 +13,7 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" enctype="multipart/form-data" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
         @csrf
         @method('patch')
 
@@ -45,6 +45,17 @@
                     @endif
                 </div>
             @endif
+        </div>
+
+        <div>
+            <x-input-label for="profile_image" :value="__('Profile image (public, JPEG, PNG or WebP up to 2 MB)')" />
+            <input type="file" name="profile_image" id="profile_image" accept="image/jpeg,image/png,image/webp">
+            <x-input-error :messages="$errors->get('profile_image')" />
+        </div>
+        <div>
+            <x-input-label for="profile_password" :value="__('Current password to change email')" />
+            <x-text-input id="profile_password" name="current_password" type="password" autocomplete="current-password" />
+            <x-input-error :messages="$errors->get('current_password')" />
         </div>
 
         <div class="flex items-center gap-4">

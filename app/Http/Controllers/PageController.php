@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Page;
+use App\Support\EditorialHtml;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -12,7 +12,7 @@ class PageController extends Controller
     public function index()
     {
         return view('admin.pages.index', [
-            'pages' => Page::all() // Replace with actual page data retrieval
+            'pages' => Page::all(), // Replace with actual page data retrieval
         ]);
     }
 
@@ -20,13 +20,13 @@ class PageController extends Controller
     {
         return view('admin.pages.create');
     }
- 
+
     public function store(Request $request)
     {
         $request->validate([
             'page_name' => 'required|string|max:255',
             'slug' => 'nullable|string|unique:pages,slug',
-            'page_content' => 'nullable|string',
+            'page_content' => 'nullable|string|max:100000',
         ]);
 
         $slug = $request->slug ?? Str::slug($request->page_name);
@@ -34,7 +34,7 @@ class PageController extends Controller
         Page::create([
             'page_name' => $request->page_name,
             'slug' => $request->slug ?? Str::slug($request->page_name),
-            'page_content' => $request->page_content,
+            'page_content' => (string) EditorialHtml::render($request->page_content),
             'is_active' => $request->boolean('is_active'),
         ]);
 
@@ -44,8 +44,8 @@ class PageController extends Controller
     public function show($slug)
     {
         $page = Page::where('slug', $slug)
-                    ->where('is_active', true)
-                    ->firstOrFail();
+            ->where('is_active', true)
+            ->firstOrFail();
 
         return view('frontend.custom-page', compact('page'));
     }
@@ -59,8 +59,8 @@ class PageController extends Controller
     {
         $request->validate([
             'page_name' => 'required|string|max:255',
-            'slug' => 'nullable|string|unique:pages,slug,' . $page->id,
-            'page_content' => 'nullable|string',
+            'slug' => 'nullable|string|unique:pages,slug,'.$page->id,
+            'page_content' => 'nullable|string|max:100000',
         ]);
 
         $slug = $request->slug ?? Str::slug($request->page_name);
@@ -68,7 +68,7 @@ class PageController extends Controller
         $page->update([
             'page_name' => $request->page_name,
             'slug' => $request->slug ?? Str::slug($request->page_name),
-            'page_content' => $request->page_content,
+            'page_content' => (string) EditorialHtml::render($request->page_content),
             'is_active' => $request->boolean('is_active'),
         ]);
 
@@ -78,6 +78,7 @@ class PageController extends Controller
     public function destroy(Page $page)
     {
         $page->delete();
+
         return redirect()->route('pages.index')->with('success', 'Page deleted successfully.');
     }
 }

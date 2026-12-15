@@ -32,8 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('solutions', function (Blueprint $table) {
-        $table->dropColumn('solution_content');
-    });
+        Schema::dropIfExists('solutions');
     }
 };

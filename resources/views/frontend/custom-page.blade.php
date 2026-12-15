@@ -7,7 +7,7 @@
         <div class="container">
 
             <div class="page-content">
-                {!! $page->page_content !!}
+                {{ \App\Support\EditorialHtml::render($page->page_content) }}
             </div>
         </div>
     </section>

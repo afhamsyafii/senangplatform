@@ -1,0 +1,5 @@
+# Public observation • 15 December 2026 UTC
+
+One read-only GET of https://senangplatform.com/ returned HTML. Title “Digital@GC - Software Solutions | IT Services | Consulting | Digital Transformation”, Digital@GC footer logo, Senang Platform description and ecosystem/business/community keywords. Hero leads to #solutions, product tabs, overviews, tutorials, plans and contact links. Footer lists Home, Contact Us, policies, admin@goldcheers.com.my and 011-10960786. Preserve /contact-us, /page/privacy-policy, /page/refund-policy, /page/terms-of-services and /{slug}/videos (observed senang-akaun, senang-brain and senang-jaga). Links observed only. Verify each before URL migration.
+
+Viewport metadata, responsive grid classes, Google Fonts and Swiper are visible. No production device testing, backend identification, hosting access, authentication or provider probing. Local screenshot results do not establish live responsiveness. Blue legacy CSS and product art inform provisional tokens. Digital@GC versus Senang branding needs sign-off.

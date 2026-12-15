@@ -122,7 +122,7 @@
                                             <i class="{{ $feature->icon_text }} icon-i"></i>
                                         @elseif(!empty($feature->icon_path))
                                             <!-- IMAGE ICON (Fallback) -->
-                                            <img src="{{ asset('storage/' . $feature->icon_path) }}" alt="{{ $feature->feature_name }}" class="icon-img ">
+                                            <img src="{{ \App\Support\Destination::image($feature->icon_path) ?? '/favicon.ico' }}" alt="{{ $feature->feature_name }}" class="icon-img ">
                                         @endif
 
                                         <h4 class="fw-bold">

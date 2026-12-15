@@ -21,6 +21,11 @@ return new class extends Migration
             $table->softDeletes();
         });
 
+        // The child migration predates this parent in deployed ledgers.
+        Schema::table('menu_items', function (Blueprint $table) {
+            $table->foreign('page_id')->references('id')->on('pages')->nullOnDelete();
+        });
+
     }
 
     /**
@@ -28,6 +33,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('menu_items', function (Blueprint $table) {
+            $table->dropForeign(['page_id']);
+        });
+
         Schema::dropIfExists('pages');
     }
 };

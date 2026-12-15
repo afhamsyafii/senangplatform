@@ -1,0 +1,8 @@
+# Migration recovery gate
+
+1. Obtain owner permission, identify environment and release SHA, record migration names/batches, inspect actual table definitions and ON DELETE rules. Check child-to-parent orphans, duplicate slugs, email collisions, column types, indexes and row counts. Stop on drift, orphaned data or partial DDL. Do not mark a migration complete by hand.
+2. A matching completed ledger needs no DDL. Laravel skips the amended historical bodies. A ledger saying complete with missing keys is **not repaired automatically**. A partial old SQLite ledger can already have forward FKs. A failed strict install can leave an unrecorded table. Neither is safe to resume blindly. Compare with a disposable clone, preserve IDs, reconcile discrepancies with owners and review a site-specific forward repair separately. Back up first.
+3. Before any release freeze writes, drain workers, encrypt and verify DB, uploads, keys and configuration backups. Rehearse restoring to a private isolated host with outbound actions disabled. Validate ledger, FKs, counts, checksums and smoke tests against the pre-change snapshot. Document time and replay post-backup changes before authorising cutover.
+4. Prefer switching to a compatible previous code release if safe, retaining the closed admin boundary. If a DDL step fails, stop writes, save redacted evidence, determine what committed and apply an approved forward correction or restore a verified backup. Require sign-off before reopening.
+
+Never use reset, rollback, fresh or wipe for production recovery. The corrected solutions inverse removes all rows. Only disposable migration resets and transaction rollback were tested here. No operational backup restore, live migration or RPO/RTO verification was performed.

@@ -142,7 +142,7 @@
 
                         @if($solution->logo_path)
                         <div class="mb-2">
-                        <img src="{{ asset('storage/'.$solution->logo_path) }}"
+                        <img src="{{ \App\Support\Destination::image($solution->logo_path) ?? '/favicon.ico' }}"
                         style="height:60px;">
                         </div>
                         @endif
@@ -212,7 +212,7 @@
                     <div class="card-body">
                       <h6 class="fw-bold mb-3">Solution Content</h6>
                       <label for="solution_content" class="form-label">Content</label>
-                      <textarea id="content" name="solution_content" class="form-control" required>{{ $solution->solution_content }}</textarea>
+                      <textarea id="content" name="solution_content" class="form-control" required>{{ (string) \App\Support\EditorialHtml::render($solution->solution_content) }}</textarea>
                     </div>
                   </div>
                 </div>

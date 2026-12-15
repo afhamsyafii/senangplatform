@@ -31,7 +31,7 @@
                             <i class="bi bi-envelope"></i> Email
                         </div>
                         <div class="col-md-9">
-                            <a href="mailto:{{ $contact->email }}">{{ $contact->email }}</a>
+                            <span>{{ $contact->email }}</span>
                         </div>
                     </div>
 

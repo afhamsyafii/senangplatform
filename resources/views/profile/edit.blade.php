@@ -19,7 +19,7 @@
       <div class="card">
         <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
 
-          <img src="{{ asset('storage/'.$user->file_path) }}" alt="Profile" class="rounded-circle">
+          <img src="{{ \App\Support\Destination::image($user->file_path) ?? '/favicon.ico' }}" alt="Profile" class="rounded-circle">
           <h2>{{ $user->name }}</h2>
           
         </div>
@@ -59,7 +59,7 @@
                 <div class="row mb-3">
                     <label for="profileImage" class="col-md-4 col-lg-3 col-form-label">Profile Image</label>
                     <div class="col-md-8 col-lg-9">
-                        <img src="{{ $user->file_path ? asset('storage/'.$user->file_path) : asset('assets/img/profile-img.jpg') }}" alt="Profile" class="rounded-circle" width="100">
+                        <img src="{{ \App\Support\Destination::image($user->file_path) ?? '/favicon.ico' }}" alt="Profile" class="rounded-circle" width="100">
                         <div class="pt-2">
                             <input type="file" name="profile_image" class="form-control mt-2">
                         </div>

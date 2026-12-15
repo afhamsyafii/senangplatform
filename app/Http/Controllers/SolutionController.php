@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Solutions;
+use App\Support\EditorialHtml;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Solutions;
-use App\Models\SolutionFeatures;
-use App\Models\PricingPlans;
 use Illuminate\Support\Str;
 
 class SolutionController extends Controller
@@ -17,7 +16,7 @@ class SolutionController extends Controller
     public function index()
     {
         return view('admin.solutions.index', [
-            'solutions' => Solutions::latest()->get()
+            'solutions' => Solutions::latest()->get(),
         ]);
     }
 
@@ -40,23 +39,26 @@ class SolutionController extends Controller
             'slug' => 'required|unique:solutions',
             'category' => 'required',
             'overview' => 'nullable',
-            'solution_content' => 'nullable',
+            'solution_content' => 'nullable|string|max:100000',
             'theme_color' => 'nullable',
             'solution_url' => 'nullable',
             'logo_path' => 'nullable|image',
             'status' => 'required',
-            'badges' => 'nullable|array'
+            'badges' => 'nullable|array',
         ]);
 
-        if($request->hasFile('logo_path')){
-            $data['logo_path'] = $request->file('logo_path')->store('solutions','public');
+        if ($request->hasFile('logo_path')) {
+            $data['logo_path'] = $request->file('logo_path')->store('solutions', 'public');
         }
 
-        $data['badges'] = array_filter($request->badges);
+        $data['badges'] = array_filter($request->badges ?? []);
+        if (isset($data['solution_content'])) {
+            $data['solution_content'] = (string) EditorialHtml::render($data['solution_content']);
+        }
 
         Solutions::create($data);
 
-        return redirect()->route('solutions.index')->with('success','Solution created');
+        return redirect()->route('solutions.index')->with('success', 'Solution created');
     }
 
     /**
@@ -73,7 +75,7 @@ class SolutionController extends Controller
     public function edit(string $id)
     {
         return view('admin.solutions.edit', [
-            'solution' => Solutions::findOrFail($id)
+            'solution' => Solutions::findOrFail($id),
         ]);
     }
 
@@ -86,41 +88,44 @@ class SolutionController extends Controller
         $solution = Solutions::findOrFail($id);
 
         $data = $request->validate([
-            'name'=>'required',
-            'slug'=>'required|unique:solutions,slug,'.$id,
-            'category'=>'required',
-            'overview'=>'nullable',
-            'solution_content' => 'nullable',
-            'theme_color'=>'nullable',
-            'solution_url'=>'nullable',
-            'logo_path'=>'nullable|image',
-            'status'=>'required',
-            'badges'=>'nullable|array'
+            'name' => 'required',
+            'slug' => 'required|unique:solutions,slug,'.$id,
+            'category' => 'required',
+            'overview' => 'nullable',
+            'solution_content' => 'nullable|string|max:100000',
+            'theme_color' => 'nullable',
+            'solution_url' => 'nullable',
+            'logo_path' => 'nullable|image',
+            'status' => 'required',
+            'badges' => 'nullable|array',
         ]);
 
-        if($request->hasFile('logo_path')){
+        if ($request->hasFile('logo_path')) {
             $data['logo_path'] = $request->file('logo_path')
-            ->store('solutions','public');
+                ->store('solutions', 'public');
         }
 
-        $data['badges'] = array_filter($request->badges);
+        $data['badges'] = array_filter($request->badges ?? []);
+        if (isset($data['solution_content'])) {
+            $data['solution_content'] = (string) EditorialHtml::render($data['solution_content']);
+        }
 
         $solution->update($data);
 
         return redirect()
-        ->route('solutions.index')
-        ->with('success','Solution updated successfully');
+            ->route('solutions.index')
+            ->with('success', 'Solution updated successfully');
     }
 
     public function videos($slug)
     {
-        $solution = Solutions::where('slug', $slug)
-                    ->firstOrFail();
+        $solution = Solutions::where('slug', $slug)->where('status', 'active')
+            ->firstOrFail();
 
         $videos = $solution->videos()
-        ->where('status', 'active')
-        ->with('category')
-        ->get();
+            ->where('status', 'active')
+            ->with('category')
+            ->get();
 
         // Group by category
         $groupedVideos = $videos->groupBy(function ($video) {
@@ -132,7 +137,7 @@ class SolutionController extends Controller
             return [
                 'name' => $name,
                 'slug' => Str::slug($name),
-                'count' => $videos->count()
+                'count' => $videos->count(),
             ];
         });
 

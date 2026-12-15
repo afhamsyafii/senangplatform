@@ -14,15 +14,19 @@ return new class extends Migration
         Schema::create('video_categories', function (Blueprint $table) {
             $table->id();
 
-            $table->string('name'); 
+            $table->string('name');
             // Example: Getting Started, Tutorial, Advanced, Demo
 
             $table->string('slug')->unique();
 
             $table->text('description')->nullable();
 
-
             $table->timestamps();
+        });
+
+        // The child migration predates this parent in deployed ledgers.
+        Schema::table('solution_videos', function (Blueprint $table) {
+            $table->foreign('category_id')->references('id')->on('video_categories')->cascadeOnDelete();
         });
     }
 
@@ -31,6 +35,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('solution_videos', function (Blueprint $table) {
+            $table->dropForeign(['category_id']);
+        });
+
         Schema::dropIfExists('video_categories');
     }
 };

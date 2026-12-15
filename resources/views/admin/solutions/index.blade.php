@@ -39,7 +39,7 @@
                             <div class="card-top">
 
                                 <div class="icon-box">
-                                    <img src="{{ asset('storage/' . $solution->logo_path) }}" alt="{{ $solution->name }} Logo" class="logo-img">
+                                    <img src="{{ \App\Support\Destination::image($solution->logo_path) ?? '/favicon.ico' }}" alt="{{ $solution->name }} Logo" class="logo-img">
                                     
                                 </div>
 

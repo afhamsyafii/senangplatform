@@ -31,7 +31,7 @@
                     </div>
                     <div class="col-12">
                         <label for="page_content">Content:</label>
-                        <textarea id="content" name="page_content" class="form-control" required>{{ $page->page_content }}</textarea>
+                        <textarea id="content" name="page_content" class="form-control" required>{{ (string) \App\Support\EditorialHtml::render($page->page_content) }}</textarea>
                     </div>                  
                     <div class="form-check mb-3">
                       <input type="checkbox" name="is_active" checked class="form-check-input" value="1">

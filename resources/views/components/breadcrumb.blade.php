@@ -11,8 +11,8 @@
             @foreach($links as $link)
                 <span>/</span>
 
-                @if(isset($link['url']))
-                    <a href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+                @if($destination = \App\Support\Destination::link($link['url'] ?? null))
+                    <a href="{{ $destination }}">{{ $link['label'] }}</a>
                 @else
                     <span class="current">{{ $link['label'] }}</span>
                 @endif

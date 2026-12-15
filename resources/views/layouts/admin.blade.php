@@ -15,8 +15,8 @@
   @endphp
 
   <!-- Favicons -->
-  <link href="{{ asset('storage/' . $company->favicon_path) }}" rel="icon">
-  <link href="{{ asset('storage/' . $company->favicon_path) }}" rel="apple-touch-icon">
+  <link href="{{ \App\Support\Destination::image($company->favicon_path) ?? '/favicon.ico' }}" rel="icon">
+  <link href="{{ \App\Support\Destination::image($company->favicon_path) ?? '/favicon.ico' }}" rel="apple-touch-icon">
 
   <!-- Google Fonts -->
   <link href="https://fonts.gstatic.com" rel="preconnect">
@@ -34,7 +34,6 @@
   
 
   <!-- Template Main CSS File -->
-  <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
   @vite([
     'resources/css/admin.css', 
     'resources/js/admin.js', 
@@ -60,7 +59,7 @@
     <div class="d-flex align-items-center justify-content-center">
         <a href="{{ route('admin.dashboard') }}" class="logo d-flex align-items-center">
             <img
-                src="{{ asset('storage/' . $company->logo_path) }}"
+                src="{{ \App\Support\Destination::image($company->logo_path) ?? '/favicon.ico' }}"
                 alt="{{ $company->brand_name }}"
                 style="max-height: 40px; width: auto;"
             >
@@ -205,10 +204,8 @@
   <script src="{{ asset('vendor/simple-datatables/simple-datatables.js') }}"></script>
   <script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
   <script src="{{ asset('vendor/php-email-form/validate.js') }}"></script>
-  <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js"></script>
  
   <!-- Template Main JS File -->
-  <script src="{{ asset('js/admin.js') }}"></script>
 
 </body>
 

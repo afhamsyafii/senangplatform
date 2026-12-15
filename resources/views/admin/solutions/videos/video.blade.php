@@ -111,12 +111,12 @@
 <tr>
 <td>
     @if($video->thumbnail_path)
-        <img src="{{ asset('storage/'.$video->thumbnail_path) }}"
+        <img src="{{ \App\Support\Destination::image($video->thumbnail_path) ?? '/favicon.ico' }}"
              width="200"
              height="120"
              style="object-fit: cover; border-radius: 5px;">
     @else
-        <img src="https://img.youtube.com/vi/{{ \Illuminate\Support\Str::afterLast($video->video_url, '=') }}/0.jpg"
+        <img src="{{ asset('img/ctabg.png') }}"
             width="200"
              height="120">
     @endif
@@ -240,7 +240,7 @@ onclick="return confirm('Delete this video?')">
 
             @if($video->thumbnail_path)
                 <small class="text-muted">Current:</small><br>
-                <img src="{{ asset('storage/'.$video->thumbnail_path) }}"
+                <img src="{{ \App\Support\Destination::image($video->thumbnail_path) ?? '/favicon.ico' }}"
                      width="100" class="mt-1">
             @endif
         </div>
