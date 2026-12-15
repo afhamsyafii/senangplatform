@@ -124,10 +124,13 @@ def run(engine, directory):
                 page.locator('[name=q]').fill('practice')
                 page.locator('[name=category]').select_option('Education')
                 page.locator('.filters button').click()
+                page.wait_for_url('**/platforms?q=practice&category=Education*')
+                assert page.locator('.product h3').first.inner_text()=='Practice Unit 1'
                 page.locator('.product').first.wait_for()
                 assert page.locator('.product').count()==12
                 page.locator('[name=q]').fill('')
                 page.locator('.filters button').click()
+                page.wait_for_url('**/platforms?q=&category=Education*')
                 page.locator('a[rel=next]').click()
                 page.wait_for_url('**page=2*')
                 assert 'category=Education' in page.url
@@ -160,6 +163,8 @@ def run(engine, directory):
                 check('/knowledge-centre','knowledge',w)
                 page.locator('[name=topic]').select_option(label='Lessons')
                 page.locator('.filters button').click()
+                page.wait_for_url('**/knowledge-centre?*topic=1')
+                assert page.locator('[name=topic]').input_value()=='1'
                 page.get_by_text('Lesson one').wait_for()
                 check('/faq','faq',w)
                 page.locator('.list summary').first.focus()
