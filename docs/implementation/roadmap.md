@@ -1,3 +1,9 @@
+# Phase 04 · Senang Hub
+
+The owner accepted Phase 03 and 03A at b545b86. Manual PR #3 merge 7363c48 was verified before Phase 04 development. [Review scope](phase-04-completion-report.md) covers verified member access, optional setup, personal settings and catalogue discovery. Stop for independent review and explicit owner acceptance. No automated merge or production release.
+
+Phase 05 requires separate authority, a verified merged baseline, provider and access metadata, product destination decisions and launch privacy rules. Personalisation remains Phase 06. Announcements depend on Phase 07/08 governance. Historical plans follow.
+
 # Phase 03 · central authentication and identity
 
 Phase 02 and 02A accepted at a3d04c1. [SP2-ODR-002](../governance/decisions/SP2-ODR-002.md) grants development implementation only. See [completion evidence](phase-03-completion-report.md). Next gates are independent review, remediation, explicit acceptance and an owner-controlled development merge. Phase 04 requires a separately approved scope and verified merged baseline. Legal, retention, live mail, hosting and production permissions remain open. Historical plans follow.

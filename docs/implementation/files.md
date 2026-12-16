@@ -1,3 +1,85 @@
+# Phase 04 changes from 7363c48
+
+[Review report](phase-04-completion-report.md). A added and M modified.
+
+- A `app/Http/Controllers/HubController.php`
+- A `app/Services/MemberPreferences.php`
+- A `database/migrations/2026_04_02_000001_create_member_preferences.php`
+- A `docs/architecture/hub-architecture.md`
+- A `docs/architecture/member-preferences.md`
+- A `docs/design/hub-design-system.md`
+- A `docs/design/hub-information-architecture.md`
+- A `docs/implementation/phase-04-completion-report.md`
+- A `docs/security/hub-access-control.md`
+- A `docs/testing/phase-04-screenshots/README.md`
+- A `docs/testing/phase-04-screenshots/account-menu-1440.png`
+- A `docs/testing/phase-04-screenshots/account-menu-375.png`
+- A `docs/testing/phase-04-screenshots/after-1440.png`
+- A `docs/testing/phase-04-screenshots/after-375.png`
+- A `docs/testing/phase-04-screenshots/before-1440.png`
+- A `docs/testing/phase-04-screenshots/before-375.png`
+- A `docs/testing/phase-04-screenshots/denied-1440.png`
+- A `docs/testing/phase-04-screenshots/denied-375.png`
+- A `docs/testing/phase-04-screenshots/details-1440.png`
+- A `docs/testing/phase-04-screenshots/details-375.png`
+- A `docs/testing/phase-04-screenshots/directory-1440.png`
+- A `docs/testing/phase-04-screenshots/directory-375.png`
+- A `docs/testing/phase-04-screenshots/discover-1440.png`
+- A `docs/testing/phase-04-screenshots/discover-375.png`
+- A `docs/testing/phase-04-screenshots/empty-1440.png`
+- A `docs/testing/phase-04-screenshots/empty-375.png`
+- A `docs/testing/phase-04-screenshots/filtered-1440.png`
+- A `docs/testing/phase-04-screenshots/filtered-375.png`
+- A `docs/testing/phase-04-screenshots/navigation-375.png`
+- A `docs/testing/phase-04-screenshots/onboarding-1440.png`
+- A `docs/testing/phase-04-screenshots/onboarding-375.png`
+- A `docs/testing/phase-04-screenshots/preferences-1440.png`
+- A `docs/testing/phase-04-screenshots/preferences-375.png`
+- A `docs/testing/phase-04-screenshots/settings-1440.png`
+- A `docs/testing/phase-04-screenshots/settings-375.png`
+- A `docs/testing/phase-04-test-report.md`
+- A `resources/css/hub.css`
+- A `resources/js/hub.js`
+- A `resources/views/components/hub/cards.blade.php`
+- A `resources/views/components/hub/icon.blade.php`
+- A `resources/views/components/hub/layout.blade.php`
+- A `resources/views/hub/apps.blade.php`
+- A `resources/views/hub/detail.blade.php`
+- A `resources/views/hub/discover.blade.php`
+- A `resources/views/hub/invalid.blade.php`
+- A `resources/views/hub/overview.blade.php`
+- A `resources/views/hub/preferences.blade.php`
+- A `resources/views/hub/settings.blade.php`
+- A `routes/hub.php`
+- A `tests/Browser/hub.py`
+- A `tests/Feature/HubTest.php`
+- M `AGENTS.md`
+- M `README.md`
+- M `app/Http/Controllers/DiscoveryController.php`
+- M `app/Http/Middleware/WebBoundary.php`
+- M `app/Http/Requests/DiscoveryRequest.php`
+- M `app/Identity/Sessions.php`
+- M `bootstrap/app.php`
+- M `docs/assessment/owner-decisions.md`
+- M `docs/implementation/files.md`
+- M `docs/implementation/requirements-traceability.md`
+- M `docs/implementation/roadmap.md`
+- M `lang/en/questions.php`
+- M `phpstan.neon`
+- M `resources/views/components/site/header.blade.php`
+- M `resources/views/frontend/about.blade.php`
+- M `resources/views/frontend/home.blade.php`
+- M `routes/web.php`
+- M `tests/Browser/identity.py`
+- M `tests/Browser/public.py`
+- M `tests/Database/race.php`
+- M `tests/Database/transitions.php`
+- M `tests/Database/verify.php`
+- M `tests/Feature/FoundationTest.php`
+- M `tests/Feature/IdentityCloseoutTest.php`
+- M `tests/Feature/PublicDiscoveryTest.php`
+- M `vite.config.js`
+
 # Phase 03A amendment from bf78c7e
 
 [Security closeout](phase-03a-closeout-report.md) and [verification](../testing/phase-03a-test-report.md). A added and M modified.

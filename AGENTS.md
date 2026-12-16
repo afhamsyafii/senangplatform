@@ -1,3 +1,7 @@
+# Phase 04
+
+[Owner acceptance](docs/assessment/owner-decisions.md) supersedes the Phase 03 stop for Hub development only. Start from the verified PR #3 merge 7363c48. Follow the [Hub boundary](docs/security/hub-access-control.md) and [verification guide](docs/testing/phase-04-test-report.md). Keep encrypted JSON sessions, approved identity controls and PublicCatalogue. Preserve both decision records and SRS v0.1. Only disposable synthetic data. Keep registration, live mail, real staff, legacy admin, tracking, launch, SSO and production closed. Stop at draft review. No merge or Phase 05 without explicit approval. Earlier phase guidance follows.
+
 # Phase 03
 
 [SP2-ODR-002](docs/governance/decisions/SP2-ODR-002.md) approves development identity work and supersedes the Phase 02 stop and PHP session continuity instruction for this transition. Preserve the approved SRS and SP2-ODR-001. Use disposable fixtures, encrypted JSON sessions, array mail and the guarded database wrapper. Read the identity policy and migration plan. Keep registration off, legacy admin denied and production untouched. Stop at a draft PR for independent review and explicit acceptance. No real privileged provisioning, Phase 04, SSO, tracking, deployment or automatic merging. Historical guidance follows.

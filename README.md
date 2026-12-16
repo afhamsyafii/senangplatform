@@ -1,6 +1,10 @@
 # Senang Platform 2.0
 
-## Phase 03 development review
+## Phase 04 development review
+
+Senang Hub is available in this development branch to verified members at /hub. Use the [Hub architecture](docs/architecture/hub-architecture.md), [route matrix](docs/security/hub-access-control.md), [verification instructions](docs/testing/phase-04-test-report.md) and [review report](docs/implementation/phase-04-completion-report.md). Build the locked assets before running the disposable browser harness. The harness creates its own synthetic member and catalogue. No shared credentials are needed. Registration, live mail, staff activation, admin, tracking, external access and production remain closed.
+
+## Historical Phase 03 development review
 
 Read the [identity policy](docs/governance/identity-policy.md), [route matrix](docs/architecture/identity-architecture.md), [migration precautions](docs/operations/identity-migration.md) and [test report](docs/testing/phase-03-test-report.md). Use PHP 8.4 with Argon2id, encrypted JSON sessions and an isolated database. Existing sessions require a fresh sign-in. Public registration defaults off. Only the synthetic browser harness enables its test gates with in-memory mail. Real staff, administration, tracking, production and Phase 04 remain closed.
 
