@@ -14,7 +14,7 @@ return new class extends Migration
             $table->unsignedBigInteger('version_id')->nullable();
         });
         Schema::table('registry_actions', function (Blueprint $table) {
-            $table->index(['version_id', 'action', 'actor'], 'registry_evidence');
+            $table->index(['action', 'version_id', 'actor'], 'registry_evidence');
         });
     }
 
