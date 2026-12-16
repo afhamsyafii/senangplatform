@@ -25,7 +25,7 @@
                     @if(is_array($plan->features) && $plan->features)
                         <ul>@foreach($plan->features as $feature)@if(is_string($feature))<li>{{ $feature }}</li>@endif @endforeach</ul>
                     @endif
-                    @if($url = App\Support\Destination::product($product->slug,$plan->cta_url))
+                    @if(!request()->routeIs('hub.*') && $url = App\Support\Destination::product($product->slug,$plan->cta_url))
                         <a href="{{ $url }}" rel="noopener noreferrer">{{ $plan->cta_text ?: __('Visit Website') }} <x-site.arrow/></a>
                     @else
                         <a href="{{ route('contact') }}">{{ __('Request information') }} →</a>

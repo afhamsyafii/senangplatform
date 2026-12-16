@@ -2,7 +2,7 @@
 @php
     $user=auth()->user();
     $initials=Str::upper(collect(explode(' ',Str::squish($user->name)))->take(2)->map(fn($word)=>Str::substr($word,0,1))->join(''));
-    $links=['Workspace'=>['hub.overview'=>'Overview','hub.apps'=>'Applications','hub.discover'=>'Discover'],
+    $links=['Workspace'=>['hub.overview'=>'Overview','hub.apps'=>'All Applications','hub.library'=>'My Applications','hub.favourites'=>'Favourites','hub.recent'=>'Recently Accessed','hub.discover'=>'Discover'],
         'Your account'=>['profile.edit'=>'Profile','hub.preferences'=>'Preferences','security'=>'Security','hub.settings'=>'Settings']];
 @endphp
 <!doctype html>

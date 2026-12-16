@@ -2,6 +2,9 @@
 @php
     $paths = [
         'hub.overview'=>'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
+        'hub.library'=>'M5 3h14v18l-7-4-7 4Z',
+        'hub.favourites'=>'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
+        'hub.recent'=>'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 3',
         'hub.apps'=>'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
         'hub.discover'=>'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 8l-3 5-5 3 3-5Z',
         'profile.edit'=>'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2q0-5 8-5t8 5v2',
