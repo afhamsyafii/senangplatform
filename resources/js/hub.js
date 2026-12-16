@@ -1,10 +1,10 @@
 import './billing';
 
-document.querySelectorAll('.market-actions form').forEach(form => {
+document.querySelectorAll('.market-actions form, .preview form').forEach(form => {
     form.addEventListener('submit', () => { form.querySelector('button').disabled = true; });
 });
 window.addEventListener('pageshow', () => {
-    document.querySelectorAll('.market-actions button').forEach(button => { button.disabled = false; });
+    document.querySelectorAll('.market-actions button, .preview button').forEach(button => { button.disabled = false; });
 });
 const drawer = document.querySelector('#hub-nav');
 const toggle = document.querySelector('.drawer-toggle');

@@ -122,3 +122,39 @@
 .history-clear button {margin-top:16px}
 .collection-links {gap:24px}
 @media(min-width:1161px){.hub .filters.panel{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Keep the overview compact even when a collection contains a single application. */
+.preview-grid,.preview-groups.paired {display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.preview-groups section {min-width:0}
+.preview-grid .preview {display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+.preview .tile-heading {flex:1;gap:13px}
+.preview .tile-heading :is(.mark,img) {width:48px;height:48px;font-size:1.35rem}
+.preview .tile-heading h3 {font-size:1.14rem;line-height:1.28}
+.preview .tile-heading span:not(.mark) {font-size:.91rem;color:#475569}
+.preview .pin {align-self:start;margin-left:auto;flex:none}
+.preview .pin svg {width:20px;color:#ad6104;fill:#ffcf57}
+.preview-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.preview-actions a {display:inline-flex;align-items:center;min-height:40px}
+.preview-actions .btn {font-size:.94rem;min-height:42px;padding:9px 15px}
+.preview-actions .availability {font-size:.89rem;color:#405571}
+.preview-actions > :first-child {margin-right:auto}
+.activity-list {padding-block:0}
+.activity {display:flex;align-items:center;gap:20px;padding:18px 0}
+.activity+.activity {border-top:1px solid var(--line)}
+.activity .pin {margin-left:0}
+.activity .preview-actions {max-width:54%}
+@media(min-width:1161px){
+    .preview-grid .preview:only-child {flex-direction:row;align-items:center}
+    .paired .preview-grid .preview:only-child {flex-direction:column;align-items:stretch}
+    .paired section {display:flex;flex-direction:column}
+    .paired .preview-grid {flex:1}
+}
+@media(max-width:1160px){
+    .activity {flex-direction:column;align-items:stretch;gap:10px}
+    .activity .preview-actions {max-width:none}
+}
+@media(max-width:650px){
+    .preview-grid,.preview-groups.paired {grid-template-columns:minmax(0,1fr)}
+    .preview-groups.paired {gap:0}
+    .preview-actions {gap:6px 12px}
+}
