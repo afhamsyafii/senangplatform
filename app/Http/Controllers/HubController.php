@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Marketplace;
 use App\Services\MemberPreferences;
 use App\Services\PublicCatalogue;
 use Illuminate\Contracts\View\View;
@@ -12,12 +13,21 @@ final class HubController
 {
     public function overview(Request $request): View
     {
-        return view('hub.overview', ['preferences' => MemberPreferences::read($request->user()), 'products' => PublicCatalogue::products()->orderBy('id')->limit(3)->get()]);
+        $member = $request->user();
+        $preferences = MemberPreferences::read($member);
+        $list = Marketplace::catalogue($member);
+        $favourites = (clone $list)->where('saved.favourite', true)->orderBy('solutions.id')->limit(3)->get();
+        $saved = (clone $list)->where('saved.favourite', false)->orderBy('solutions.id')->limit(3)->get();
+        $recent = Marketplace::recent($member)->limit(3)->get();
+        $products = $list->whereNull('saved.saved_at')->whereNotIn('solutions.id', $recent->pluck('id'))->orderBy('solutions.id')->limit(3)->get();
+        Marketplace::prepare([...$products, ...$saved, ...$recent, ...$favourites]);
+
+        return view('hub.overview', compact('preferences', 'products', 'favourites', 'saved', 'recent'));
     }
 
     public function discover(): View
     {
-        $groups = PublicCatalogue::products()->select('category')->selectRaw('count(*) as total')->groupBy('category')->orderBy('category')->paginate(12);
+        $groups = PublicCatalogue::products()->selectRaw("CASE WHEN TRIM(category) = '' THEN '' ELSE category END AS category, count(*) AS total")->groupByRaw("CASE WHEN TRIM(category) = '' THEN '' ELSE category END")->orderBy('category')->paginate(12);
 
         return view('hub.discover', compact('groups'));
     }

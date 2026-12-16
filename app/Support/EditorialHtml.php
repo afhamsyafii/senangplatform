@@ -9,12 +9,14 @@ use Symfony\Component\HtmlSanitizer\Visitor\AttributeSanitizer\AttributeSanitize
 
 final class EditorialHtml implements AttributeSanitizerInterface
 {
-    public static function render(?string $html): HtmlString
+    public static function render(?string $html, bool $links = true): HtmlString
     {
         $config = (new HtmlSanitizerConfig)
-            ->allowElement('a', ['href', 'title'])->allowLinkSchemes(['https'])->allowRelativeLinks()
             ->allowElement('img', ['src', 'alt'])->allowRelativeMedias()
             ->withAttributeSanitizer(new self);
+        if ($links) {
+            $config = $config->allowElement('a', ['href', 'title'])->allowLinkSchemes(['https'])->allowRelativeLinks();
+        }
         foreach (explode(' ', 'p br h1 h2 h3 h4 h5 h6 ol ul li em strong b i u blockquote code pre table thead tbody tfoot tr th td caption hr') as $tag) {
             $config = $config->allowElement($tag);
         }

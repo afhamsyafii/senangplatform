@@ -2,10 +2,26 @@
 
 use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\HubController;
+use App\Http\Controllers\MarketplaceController;
 use App\Http\Middleware\IdentitySession;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('hub')->name('hub.')->middleware(['auth', IdentitySession::class, 'verified'])->group(function () {
+    Route::controller(MarketplaceController::class)->group(function () {
+        Route::get('my-apps', 'library')->name('library');
+        Route::get('favourites', 'library')->name('favourites');
+        Route::get('recent', 'recent')->name('recent');
+        Route::delete('recent', 'clear')->middleware('identity.limit:6,history')->name('clear');
+        Route::prefix('apps/{application}')->where(['application' => '[1-9][0-9]{0,17}'])->group(function () {
+            Route::middleware('identity.limit:40,library')->group(function () {
+                Route::put('saved', 'change')->name('save');
+                Route::delete('saved', 'change')->name('remove');
+                Route::put('favourite', 'change')->name('favourite');
+                Route::delete('favourite', 'change')->name('unfavourite');
+            });
+            Route::post('launch', 'launch')->middleware('identity.limit:12,launch')->name('launch');
+        });
+    });
     Route::get('/', [HubController::class, 'overview'])->name('overview');
     Route::get('apps', [DiscoveryController::class, 'index'])->name('apps');
     Route::get('apps/{slug}', [DiscoveryController::class, 'show'])->where('slug', '[a-zA-Z0-9_-]+')->name('detail');

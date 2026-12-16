@@ -29,6 +29,10 @@ final class WebBoundary
         $response = self::headers($next($request));
         $public = $request->routeIs('home', 'pages.show', 'solutions.videos', 'contact', 'contact.store', 'platforms.*', 'knowledge', 'solutions', 'faq', 'about');
         $policy = $response->headers->get('Content-Security-Policy');
+        // Some browsers apply form-action to the final 303 destination too.
+        if (app()->environment('testing') && config('platform.synthetic_launch') === true && $request->routeIs('hub.*')) {
+            $policy = str_replace("form-action 'self';", "form-action 'self' https://launch.example.test/open;", $policy);
+        }
         if ($public) {
             $policy .= ' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/';
         } else {

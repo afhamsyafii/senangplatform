@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\DiscoveryRequest;
 use App\Models\VideoCategory;
+use App\Services\Marketplace;
 use App\Services\PublicCatalogue;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +30,21 @@ final class DiscoveryController extends Controller
         $filters = $request->filters();
         try {
             $categories = PublicCatalogue::categories();
-            $query = PublicCatalogue::products();
+            $hub = $request->routeIs('hub.apps');
+            $providers = [];
+            $query = $hub ? Marketplace::catalogue($request->user()) : PublicCatalogue::products();
+            if ($hub) {
+                $providers = (clone $query)->select('dv.provider')->whereNotNull('dv.provider')->distinct()->orderBy('dv.provider')->pluck('dv.provider')->mapWithKeys(fn ($name) => ['value:'.$name => $name])->all();
+                if (isset($filters['provider'])) {
+                    $query->where('dv.provider', $filters['provider'] === 'unknown' ? null : substr($filters['provider'], 6));
+                }
+                if (isset($filters['access'])) {
+                    $query->where('dv.access', $filters['access'] === 'unknown' ? null : $filters['access']);
+                }
+                if (isset($filters['missing'])) {
+                    $query->whereRaw("trim(solutions.category) = ''");
+                }
+            }
             $this->search($query, $request->routeIs('hub.apps') ? ['name', 'overview', 'category', 'solution_content'] : ['name', 'overview', 'category'], $filters['q'] ?? null);
             if (isset($filters['category'])) {
                 $query->where('category', $filters['category']);
@@ -37,24 +52,32 @@ final class DiscoveryController extends Controller
             if (isset($filters['sort'])) {
                 $query->orderBy('name', $filters['sort'] === 'za' ? 'desc' : 'asc');
             }
-            $products = $query->orderBy('id')->paginate(12)->appends($filters);
+            $products = $query->orderBy('solutions.id')->paginate(12)->appends($filters);
+            if ($hub) {
+                Marketplace::prepare($products->items());
+            }
         } catch (QueryException $exception) {
             report($exception);
 
             return response()->view('frontend.unavailable', [], 503);
         }
 
-        return view($request->routeIs('hub.apps') ? 'hub.apps' : 'frontend.directory', compact('filters', 'categories', 'products'));
+        return view($request->routeIs('hub.apps') ? 'hub.apps' : 'frontend.directory', compact('filters', 'categories', 'products', 'providers'));
     }
 
     public function show(string $slug): View
     {
-        $product = PublicCatalogue::products()->where('slug', $slug)->with([
+        $hub = request()->routeIs('hub.detail');
+        $catalogue = $hub ? Marketplace::catalogue(request()->user()) : PublicCatalogue::products();
+        $product = (clone $catalogue)->where('solutions.slug', $slug)->with([
             'features' => fn ($q) => $q->where('status', 'active')->orderBy('sort_order')->orderBy('id'),
             'pricingPlans' => fn ($q) => $q->where('status', 'active')->orderBy('id'),
         ])->firstOrFail();
         $videos = PublicCatalogue::tutorials()->where('solution_id', $product->getAttribute('id'))->limit(3)->get();
-        $related = PublicCatalogue::products()->where('category', $product->getAttribute('category'))->whereKeyNot($product->getAttribute('id'))->orderBy('id')->limit(4)->get();
+        $related = $catalogue->where('category', $product->getAttribute('category'))->whereKeyNot($product->getAttribute('id'))->orderBy('solutions.id')->limit(4)->get();
+        if ($hub) {
+            Marketplace::prepare([$product, ...$related]);
+        }
 
         return view(request()->routeIs('hub.detail') ? 'hub.detail' : 'frontend.detail', compact('product', 'videos', 'related'));
     }
