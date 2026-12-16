@@ -148,3 +148,5 @@ foreach ([
     $job[1]['expect'] = [$code, $contains, $excludes];
     checkDatabase($parallel([$job]) === ['checked'], 'Hub HTTP '.$path);
 }
+
+require __DIR__.'/marketplace.php';

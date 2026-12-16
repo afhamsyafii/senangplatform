@@ -6,6 +6,7 @@ use App\Identity\Factors;
 use App\Identity\Role;
 use App\Identity\Sessions;
 use App\Models\User;
+use App\Services\Registry;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Cookie\CookieValuePrefix;
@@ -25,6 +26,7 @@ if (! $app->environment('testing') || ! $root || ! is_dir($root) || $db->getConf
     exit(2);
 }
 config(['platform.registration' => true, 'platform.registration_ready' => true, 'platform.terms_version' => 'fixture']);
+config(['platform.synthetic_launch' => true, 'platform.product_links' => ['demo' => ['https://launch.example.test/open']]]);
 [$action,$data] = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
 $registered = false;
 Event::listen(Registered::class, function () use (&$registered) {
@@ -89,7 +91,11 @@ if ($action === 'http') {
         echo $status === $code && str_contains($html, $present) && ! str_contains($html, $absent) ? 'checked' : 'failed-'.$status;
         exit;
     }
+    if ($status === 303 && $response->headers->get('Location') === 'https://launch.example.test/open') {
+        $result = 'issued';
+    }
     echo match ($result) {
+        'issued' => 'issued','/hub/apps' => 'changed','/hub/recent' => 'cleared',
         '/hub' => 'hub','/hub/settings/preferences' => 'saved',
         '/dashboard' => 'signed','/profile' => 'changed','/security' => 'revoked','/login' => 'guest','/',null => 'invalid','403' => 'forbidden','409' => 'conflict',default => 'unexpected-'.$status
     };
@@ -97,6 +103,22 @@ if ($action === 'http') {
         touch("$root/resume");
     }
     exit;
+} elseif ($action === 'registry') {
+    $ok = Registry::manage($data['id'], 'password', $data['code'], $data['action'], $data['app'], $data['proposal']) !== null;
+    if (isset($data['resume'])) {
+        touch("$root/resume");
+    }
+} elseif ($action === 'fixture-change') {
+    DB::transaction(function () use ($data) {
+        DB::table('solutions')->where('id', $data['app'])->lockForUpdate()->firstOrFail();
+        if (isset($data['version'])) {
+            DB::table('destination_versions')->where('id', $data['version'])->update(['provider' => 'Changed']);
+        } else {
+            DB::table('solutions')->where('id', $data['app'])->update(['status' => 'inactive']);
+        }
+    });
+    touch("$root/resume");
+    $ok = true;
 } elseif ($action === 'operator') {
     $ok = (new Administration)->apply($data['id'], $data['target'], $data['op'], $data['password'], $data['code'], Role::Editor);
     if (isset($data['resume'])) {
