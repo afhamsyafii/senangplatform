@@ -7,6 +7,7 @@ use App\Identity\Audit;
 use App\Identity\Factors;
 use App\Models\User;
 use App\Support\Destination;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -33,9 +34,44 @@ final class Registry
         return hash_hmac('sha256', self::digest($v).'|'.$v->reviewer.'|'.$v->reviewed_at, config('app.key'));
     }
 
-    public static function target(?object $v, string $slug): ?string
+    // Keep evidence on the same snapshot as the version, without multiplying catalogue rows.
+    public static function versions(): Builder
     {
-        if (! $v || $v->status !== 'approved' || ! $v->reviewer || $v->reviewer == $v->proposer || $v->slug !== $slug || ! hash_equals(self::seal($v), (string) $v->seal)) {
+        $query = DB::table('destination_versions as v')->select('v.*');
+        foreach (['propose' => 'proposer', 'approve' => 'reviewer'] as $action => $actor) {
+            $query->selectSub(DB::table('registry_actions')->select('digest')
+                ->whereColumn('version_id', 'v.id')->whereColumn('actor', 'v.'.$actor)
+                ->where('action', $action)->orderBy('id')->limit(1), $action.'_digest');
+        }
+
+        return $query->whereNotExists(fn ($q) => $q->selectRaw('1')->from('registry_actions')
+            ->whereColumn('version_id', 'v.id')->where('action', 'revoke'));
+    }
+
+    public static function reviewed(?object $v, int $solution, string $slug): bool
+    {
+        if (! $v || (int) $v->solution_id !== $solution || $v->slug !== $slug
+            || $v->status !== 'approved' || ! $v->reviewer || ! $v->reviewed_at
+            || $v->reviewer == $v->proposer || blank(config('app.key'))) {
+            return false;
+        }
+        try {
+            $data = json_decode($v->proposal, true, flags: JSON_THROW_ON_ERROR);
+            $digest = self::digest($v);
+        } catch (\JsonException) {
+            return false;
+        }
+
+        return is_array($data) && $digest === ($v->propose_digest ?? null)
+            && $digest === ($v->approve_digest ?? null)
+            && hash_equals(self::seal($v), (string) $v->seal)
+            && ($data['provider'] ?? null) === $v->provider
+            && ($data['access'] ?? null) === $v->access && self::valid($data);
+    }
+
+    public static function target(?object $v, int $solution, string $slug): ?string
+    {
+        if (! self::reviewed($v, $solution, $slug)) {
             return null;
         }
         $url = json_decode($v->proposal, true)['launch'] ?? null;
@@ -125,7 +161,7 @@ final class Registry
                     DB::table('registry_state')->insert(['solution_id' => $app->id, 'version_id' => $v->id, 'availability' => 'pending']);
                 }
             } elseif ($v->status === 'approved' && $action === 'activate') {
-                if ($actor->id == $v->proposer || ! self::target($v, $app->slug) || ! PublicCatalogue::products()->whereKey($app->id)->exists()) {
+                if ($actor->id == $v->proposer || ! self::target(self::versions()->where('v.id', $v->id)->first(), $app->id, $app->slug) || ! PublicCatalogue::products()->whereKey($app->id)->exists()) {
                     return null;
                 }
                 DB::table('registry_state')->updateOrInsert(['solution_id' => $app->id], ['version_id' => $v->id, 'availability' => 'enabled']);

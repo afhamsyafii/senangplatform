@@ -17,24 +17,71 @@ final class Marketplace
         $query
             ->leftJoin('user_applications as saved', fn ($join) => $join->on('saved.solution_id', '=', 'solutions.id')->where('saved.user_id', $user->id))
             ->leftJoin('registry_state as rs', 'rs.solution_id', '=', 'solutions.id')
-            ->leftJoin('destination_versions as dv', function ($join) {
-                $join->on('dv.id', '=', 'rs.version_id')->on('dv.solution_id', '=', 'solutions.id')->on('dv.slug', '=', 'solutions.slug')->where('dv.status', 'approved');
-            })
-            ->select('solutions.*', 'saved.saved_at', 'saved.favourite', 'rs.availability', 'dv.provider', 'dv.access', 'dv.id as version_id');
+            ->select('solutions.*', 'saved.saved_at', 'saved.favourite', 'rs.availability', 'rs.version_id');
 
         return $query;
     }
 
-    // Resolve launch availability in one batch, without placing destination URLs in cards.
+    // Only current, published pointers need seal verification. Resolve before SQL counts and paging.
+    public static function filter(Builder $query, array $filters): array
+    {
+        $providers = [];
+        $ids = ['provider' => [], 'access' => []];
+        $visible = PublicCatalogue::products()->select('solutions.id', 'solutions.slug');
+        $versions = Registry::versions()
+            ->join('registry_state as state', 'state.version_id', '=', 'v.id')
+            ->joinSub($visible, 'visible', 'visible.id', '=', 'state.solution_id')
+            ->where('v.status', 'approved')
+            ->addSelect('visible.id as product_id', 'visible.slug as product_slug');
+
+        foreach ($versions->lazyById(100, 'v.id', 'id') as $v) {
+            if (! Registry::reviewed($v, $v->product_id, $v->product_slug)) {
+                continue;
+            }
+            if ($v->provider !== null) {
+                $providers['value:'.$v->provider] = $v->provider;
+            }
+            foreach (array_keys($ids) as $key) {
+                if (! isset($filters[$key]) || $v->{$key} === null) {
+                    continue;
+                }
+                $value = $key === 'provider' ? 'value:'.$v->provider : $v->access;
+                if ($filters[$key] === 'unknown' || $filters[$key] === $value) {
+                    $ids[$key][] = $v->id;
+                }
+            }
+        }
+        foreach ($ids as $key => $matches) {
+            if (! isset($filters[$key])) {
+                continue;
+            }
+            if ($filters[$key] === 'unknown') {
+                $query->where(fn ($q) => $q->whereNull('rs.version_id')->orWhereIntegerNotInRaw('rs.version_id', $matches));
+            } else {
+                $query->whereIntegerInRaw('rs.version_id', $matches);
+            }
+        }
+        asort($providers, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $providers;
+    }
+
     public static function prepare(iterable $products): void
     {
         $items = collect($products);
-        $versions = DB::table('destination_versions')->whereIn('id', $items->pluck('version_id')->filter()->unique())->get()->keyBy('id');
+        $versions = Registry::versions()->whereIn('v.id', $items->pluck('version_id')->filter()->unique())->get()->keyBy('id');
         foreach ($items as $product) {
             $version = $versions->get($product->version_id);
-            $product->can_launch = $product->availability === 'enabled' && Registry::target($version, $product->slug) !== null;
+            $trusted = Registry::reviewed($version, $product->id, $product->slug);
+            $product->provider = $trusted ? $version->provider : null;
+            $product->access = $trusted ? $version->access : null;
+            $product->can_launch = $product->availability === 'enabled' && Registry::target($version, $product->id, $product->slug) !== null;
             $product->access_label = match ($product->availability) {
-                'pending' => 'Temporarily unavailable','maintenance' => 'Maintenance','disabled' => 'Disabled','enabled' => $product->can_launch ? 'Approved external website' : 'Temporarily unavailable',default => 'Website pending verification'
+                'pending' => 'Temporarily unavailable',
+                'maintenance' => 'Maintenance',
+                'disabled' => 'Disabled',
+                'enabled' => $product->can_launch ? 'Approved external website' : 'Temporarily unavailable',
+                default => 'Website pending verification',
             };
         }
     }
@@ -97,8 +144,8 @@ final class Marketplace
             $member = self::member($request);
             $app = PublicCatalogue::products()->whereKey($id)->lockForUpdate()->first();
             $state = DB::table('registry_state')->where('solution_id', $id)->where('availability', 'enabled')->where('version_id', $expected)->lockForUpdate()->first();
-            $v = $app && $state ? DB::table('destination_versions')->where('id', $expected)->where('solution_id', $id)->lockForUpdate()->first() : null;
-            $url = $app ? Registry::target($v, $app->slug) : null;
+            $v = $app && $state ? Registry::versions()->where('v.id', $expected)->where('v.solution_id', $id)->lockForUpdate()->first() : null;
+            $url = $app ? Registry::target($v, $id, $app->slug) : null;
             if (! $url) {
                 Audit::record('launch.denied', $member, false, $member);
 

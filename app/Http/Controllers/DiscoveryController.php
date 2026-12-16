@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 final class DiscoveryController extends Controller
 {
@@ -29,33 +30,31 @@ final class DiscoveryController extends Controller
     {
         $filters = $request->filters();
         try {
-            $categories = PublicCatalogue::categories();
-            $hub = $request->routeIs('hub.apps');
-            $providers = [];
-            $query = $hub ? Marketplace::catalogue($request->user()) : PublicCatalogue::products();
-            if ($hub) {
-                $providers = (clone $query)->select('dv.provider')->whereNotNull('dv.provider')->distinct()->orderBy('dv.provider')->pluck('dv.provider')->mapWithKeys(fn ($name) => ['value:'.$name => $name])->all();
-                if (isset($filters['provider'])) {
-                    $query->where('dv.provider', $filters['provider'] === 'unknown' ? null : substr($filters['provider'], 6));
+            [$categories, $products, $providers] = DB::transaction(function () use ($request, $filters) {
+                $categories = PublicCatalogue::categories();
+                $hub = $request->routeIs('hub.apps');
+                $providers = [];
+                $query = $hub ? Marketplace::catalogue($request->user()) : PublicCatalogue::products();
+                if ($hub) {
+                    $providers = Marketplace::filter($query, $filters);
+                    if (isset($filters['missing'])) {
+                        $query->whereRaw("trim(solutions.category) = ''");
+                    }
                 }
-                if (isset($filters['access'])) {
-                    $query->where('dv.access', $filters['access'] === 'unknown' ? null : $filters['access']);
+                $this->search($query, $request->routeIs('hub.apps') ? ['name', 'overview', 'category', 'solution_content'] : ['name', 'overview', 'category'], $filters['q'] ?? null);
+                if (isset($filters['category'])) {
+                    $query->where('category', $filters['category']);
                 }
-                if (isset($filters['missing'])) {
-                    $query->whereRaw("trim(solutions.category) = ''");
+                if (isset($filters['sort'])) {
+                    $query->orderBy('name', $filters['sort'] === 'za' ? 'desc' : 'asc');
                 }
-            }
-            $this->search($query, $request->routeIs('hub.apps') ? ['name', 'overview', 'category', 'solution_content'] : ['name', 'overview', 'category'], $filters['q'] ?? null);
-            if (isset($filters['category'])) {
-                $query->where('category', $filters['category']);
-            }
-            if (isset($filters['sort'])) {
-                $query->orderBy('name', $filters['sort'] === 'za' ? 'desc' : 'asc');
-            }
-            $products = $query->orderBy('solutions.id')->paginate(12)->appends($filters);
-            if ($hub) {
-                Marketplace::prepare($products->items());
-            }
+                $products = $query->orderBy('solutions.id')->paginate(12)->appends($filters);
+                if ($hub) {
+                    Marketplace::prepare($products->items());
+                }
+
+                return [$categories, $products, $providers];
+            });
         } catch (QueryException $exception) {
             report($exception);
 
