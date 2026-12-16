@@ -17,7 +17,7 @@
     <div @class(['preview-groups', 'paired' => $favourites->count() === 1 && $saved->count() === 1])>
         @foreach(['favourites'=>['Favourites',$favourites], 'library'=>['My Applications',$saved]] as $page=>[$label,$items])
             @if($items->isNotEmpty())
-                <section>
+                <section class="overview-collection">
                     <div class="row hub-heading">
                         <h2>{{ __($label) }}</h2>
                         <a href="{{ route('hub.'.$page) }}" aria-label="View all {{ $label }}">View all →</a>
@@ -30,7 +30,7 @@
         @endforeach
     </div>
     @if($recent->isNotEmpty())
-        <section>
+        <section class="overview-collection">
             <div class="row hub-heading">
                 <h2>Recently Accessed</h2>
                 <a href="{{ route('hub.recent') }}" aria-label="View all recent redirects">View all →</a>
@@ -41,7 +41,7 @@
         </section>
     @endif
     @if($products->isNotEmpty() || ($saved->isEmpty() && $favourites->isEmpty() && $recent->isEmpty()))
-        <section>
+        <section class="overview-collection">
             <div class="row hub-heading">
                 <h2>Explore applications</h2>
                 <a href="{{ route('hub.apps') }}" aria-label="View all applications">View all →</a>

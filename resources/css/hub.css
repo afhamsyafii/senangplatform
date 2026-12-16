@@ -124,6 +124,7 @@
 @media(min-width:1161px){.hub .filters.panel{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Keep the overview compact even when a collection contains a single application. */
+.hub .overview-collection {padding-block:0;display:flow-root}
 .preview-grid,.preview-groups.paired {display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .preview-groups section {min-width:0}
 .preview-grid .preview {display:flex;flex-direction:column;gap:16px;justify-content:space-between}
@@ -146,7 +147,7 @@
 @media(min-width:1161px){
     .preview-grid .preview:only-child {flex-direction:row;align-items:center}
     .paired .preview-grid .preview:only-child {flex-direction:column;align-items:stretch}
-    .paired section {display:flex;flex-direction:column}
+    .hub .paired .overview-collection {display:flex;flex-direction:column}
     .paired .preview-grid {flex:1}
 }
 @media(max-width:1160px){
