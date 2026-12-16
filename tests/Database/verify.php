@@ -38,7 +38,7 @@ $ledger = fn () => DB::table('migrations')->orderBy('migration')->pluck('migrati
 $names = array_map(fn ($path) => basename($path, '.php'), glob("$legacy/*.php"));
 $verify = function () use ($fixtures, $ledger, $names) {
     runMigration('migrate:status');
-    checkDatabase($ledger() === [...$names, '2026_04_01_000001_extend_identity', '2026_04_01_000002_create_identity_attempts', '2026_04_01_000003_index_sqlite_grants', '2026_04_02_000001_create_member_preferences'], 'complete original ledger');
+    checkDatabase($ledger() === [...$names, '2026_04_01_000001_extend_identity', '2026_04_01_000002_create_identity_attempts', '2026_04_01_000003_index_sqlite_grants', '2026_04_02_000001_create_member_preferences', '2026_04_03_000001_create_marketplace'], 'complete original ledger');
     foreach (array_keys($fixtures) as $table) {
         checkDatabase(Schema::hasTable($table), $table);
     }

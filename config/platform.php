@@ -6,6 +6,7 @@ return [
     'registration_ready' => env('REGISTRATION_READY', false) === true,
     'contact_recipient' => env('CONTACT_RECIPIENT'),
     // Exact, independently reviewed URLs only. No provider approvals yet.
+    'synthetic_launch' => false,
     'product_links' => [], // keyed by product slug
     'editorial_links' => [],
     'map_links' => [],
