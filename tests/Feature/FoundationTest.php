@@ -42,7 +42,8 @@ it('keeps admin operations closed even to signed in users', function () {
 
 it('never launches through a user supplied destination', function () {
     $this->actingAs(User::factory()->create())->post('/hub/apps/1/launch', ['url' => 'https://example.invalid'])
-        ->assertNotFound()->assertHeaderMissing('Location');
+        ->assertStatus(422)->assertHeaderMissing('Location')->assertDontSee('example.invalid');
+    $this->assertDatabaseCount('launch_events', 0);
 });
 
 it('rejects unexpected hosts', function () {
