@@ -34,7 +34,7 @@ SHA-256 values match the baseline.
 
 ## M. Acceptance evidence
 
-Local snapshot before publication. The draft PR delivery record supersedes the pre-push status for AC-04-48.
+Delivery verified on [draft PR #4](https://github.com/afhamsyafii/senangplatform/pull/4). The PR records final CI evidence.
 
 |ID|Criterion|Status|Evidence|
 |---|---|---|---|
@@ -85,7 +85,7 @@ Local snapshot before publication. The draft PR delivery record supersedes the p
 |AC-04-45|SRS traceability updated accurately.|PASS|73 original IDs and partial coverage|
 |AC-04-46|Architecture and data model documented.|PASS|Hub architecture and preference schema|
 |AC-04-47|Outstanding approvals and dependencies documented.|PASS|Sections O and R|
-|AC-04-48|New draft pull request delivered.|PARTIAL|Awaiting publication in this local snapshot|
+|AC-04-48|New draft pull request delivered.|PASS|Draft PR #4 verified open against the accepted base|
 |AC-04-49|No unauthorised main changes or production deployment.|PASS|Feature branch only, deployment untouched|
 |AC-04-50|Phase 05 and all unapproved functionality remain unimplemented.|PASS|No future routes, tables or activation|
 
@@ -99,7 +99,7 @@ Keep registration, live identity mail, real staff provisioning, admin, visitor t
 
 ## P. CI resources
 
-One consolidated branch push is planned. The existing pull request workflow has one Ubuntu verification job with a 15-minute ceiling. See the PR delivery record for observed run and job duration. Billing and local browser time are separate.
+One consolidated push and one corrective push. Run 49690203472 stopped on Pint after 34 seconds of job time. The correction addresses a single missing space and updates delivery evidence. The existing pull request workflow has one Ubuntu verification job with a 15-minute ceiling. See the PR delivery record for observed run and job duration. Billing and local browser time are separate.
 
 ## Q. Development merge readiness
 

@@ -146,5 +146,5 @@ foreach ([
 ] as [$path,$code,$contains,$excludes]) {
     $job = $http($path, [], $grant($owner), 'GET');
     $job[1]['expect'] = [$code, $contains, $excludes];
-    checkDatabase($parallel([$job]) === ['checked'],'Hub HTTP '.$path);
+    checkDatabase($parallel([$job]) === ['checked'], 'Hub HTTP '.$path);
 }

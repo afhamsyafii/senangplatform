@@ -39,3 +39,7 @@ Hub flows covered 320, 375, 768, 1024 and 1440 CSS px at 900 px height with redu
 The first fixture hash used a different algorithm from the configured driver. Passing a random synthetic password on stdin to the model cast resolved setup. Chromium axe found an account summary text mismatch. Using native summary content resolved it. No violations were reported on final 375 and 1440 Hub captures and the open 375 drawer with WCAG A/AA tags through 2.2. These checks include automated contrast checks and limited keyboard smoke coverage. Manual screen-reader, physical device, field performance, load and formal accessibility evaluation remain outstanding.
 
 [Actual Chromium captures](phase-04-screenshots/) use synthetic fixtures, with the desktop sidebar visible on the overview and the compact drawer captured separately.
+
+## CI correction
+
+[Initial run 49690203472](https://github.com/afhamsyafii/senangplatform/actions/runs/49690203472) failed Pint with exit 1. Later checks were skipped on that run. A local cache masked one missing argument space in tests/Database/transitions.php. Reproduced and formatted with a new cache file, then passed vendor/bin/pint --cache-file=/tmp/clean4b --test --diff=origin/main with a second fresh cache. No test logic changed. The PR records the subsequent automatic run.
