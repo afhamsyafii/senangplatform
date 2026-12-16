@@ -71,15 +71,22 @@ final class MarketplaceController
 
     public function launch(Request $request, int $application): Response
     {
-        abort_if($request->query->count() || $request->except(['_token', 'version']) !== [] || ! is_scalar($request->input('version')) || ! preg_match('/^[1-9][0-9]{0,17}$/D', (string) $request->input('version')), 422);
+        $version = $request->input('version');
+        if ($request->query->count() || $request->except(['_token', 'version']) !== []
+            || (! is_int($version) && ! is_string($version))
+            || ! preg_match('/^[1-9][0-9]{0,17}$/D', (string) $version)) {
+            return response('Invalid launch request', 422);
+        }
         try {
-            $url = Marketplace::launch($request, $application, (int) $request->input('version'));
+            $url = Marketplace::launch($request, $application, (int) $version);
         } catch (QueryException $failure) {
             report($failure);
 
             return response('Launch unavailable', 503);
         }
-        abort_unless($url !== null, 403);
+        if ($url === null) {
+            return response('Launch unavailable', 403);
+        }
 
         return redirect()->away($url, 303);
     }
