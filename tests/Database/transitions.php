@@ -5,6 +5,7 @@ use App\Identity\Role;
 use App\Identity\Sessions;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
@@ -72,7 +73,7 @@ foreach (['assign', 'suspend', 'revoke'] as $op) {
     $other[1]['resume'] = true;
     $results = $parallel([$first, $other]);
     $expected = match ($op) {
-        'assign' => ['accepted', 'forbidden'],'suspend' => ['accepted', 'invalid'],'revoke' => ['changed', 'forbidden']
+        'assign' => ['accepted', 'forbidden'],'suspend' => ['accepted', 'invalid'],'revoke' => ['forbidden', 'revoked']
     };
     checkDatabase($results === $expected && $target->refresh()->name !== 'Forbidden write' && ! DB::table('identity_sessions')->where('reference', $session['identity_ref'])->exists(), "HTTP $op during request rechecks account and grant");
     if ($op === 'revoke') {
@@ -88,6 +89,18 @@ checkDatabase($results === ['accepted', 'denied'] && User::query()->where('role'
 
 $query = Sessions::active($legacyUser)->orderByDesc('seen');
 $explain = DB::getDriverName() === 'sqlite' ? 'EXPLAIN QUERY PLAN ' : 'EXPLAIN ';
-foreach (DB::select($explain.$query->toSql(),$query->getBindings()) as $row) {
+foreach (DB::select($explain.$query->toSql(), $query->getBindings()) as $row) {
     echo 'PLAN '.($row->detail ?? ($row->type.' '.($row->possible_keys ?? 'none').' '.($row->key ?? 'none')))."\n";
 }
+
+if (DB::getDriverName() === 'sqlite') {
+    checkDatabase(str_contains(DB::select($explain.$query->toSql(), $query->getBindings())[0]->detail, 'active_grants'), 'indexed grant lookup');
+} else {
+    checkDatabase(collect(Schema::getIndexes('identity_sessions'))->contains(fn ($index) => $index['columns'][0] === 'user_id'), 'indexed grant lookup');
+}
+$actor = $member(true, Role::Security);
+$target = $member();
+$attempt = $operator($actor, $target, 'suspend');
+$attempt[1]['password'] = Str::random(32);
+$outcomes = $parallel(array_fill(0, 7, $attempt));
+checkDatabase($outcomes === array_fill(0, 7, 'denied') && $denials($target, 'operator.denied') === 5 && $denials($target, 'operator.limit') === 2 && ! $target->refresh()->suspended_at, 'operator limit 5 submitted 7 reserved 5 refused 2 no suspension');

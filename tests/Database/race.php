@@ -37,6 +37,7 @@ if (isset($data['session'])) {
     $session = app('session.store');
     $session->start();
     $session->put($data['session']);
+    $data['body']['_token'] = $session->token();
     $session->save();
     $name = $session->getName();
     $crypt = app('encrypter');

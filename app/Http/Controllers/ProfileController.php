@@ -114,6 +114,9 @@ class ProfileController extends Controller
 
     public function replace(Request $request, string $id, string $token): RedirectResponse
     {
+        // Require the form token even when the framework accepts same-origin Fetch Metadata.
+        $csrf = $request->input('_token');
+        abort_unless(is_string($csrf) && hash_equals($request->session()->token(), $csrf), 419);
         $request->validate(['password' => 'required|string|max:1024']);
         try {
             $old = DB::transaction(function () use ($request, $id, $token) {

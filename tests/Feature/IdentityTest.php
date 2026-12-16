@@ -119,7 +119,7 @@ it('binds pending email links and clears sessions, old resets and replay', funct
     $this->get($url)->assertOk();
     $this->get($url)->assertOk();
     expect($u->refresh()->email)->toBe($old);
-    $this->post($url, ['password' => 'password'])->assertRedirect('/profile');
+    $this->post($url, ['_token' => csrf_token(), 'password' => 'password'])->assertRedirect('/profile');
     expect($u->refresh()->email)->toBe($next)->and($u->pending_email)->toBeNull()->and($u->hasVerifiedEmail())->toBeTrue();
     $this->assertDatabaseMissing('identity_sessions', ['reference' => $other]);
     $this->assertDatabaseCount('password_reset_tokens', 0);
@@ -307,7 +307,7 @@ it('does not replace an email claimed during the confirmation window', function 
     $this->actingAs($u)->patch('/profile', ['name' => 'Test', 'email' => $next, 'current_password' => 'password']);
     $url = Notification::sent(new AnonymousNotifiable, Notice::class)->first()->toMail()->actionUrl;
     User::factory()->create(['email' => strtoupper($next)]);
-    $this->post($url, ['password' => 'password'])->assertConflict();
+    $this->post($url, ['_token' => csrf_token(), 'password' => 'password'])->assertConflict();
     expect($u->refresh()->email)->toBe($old);
 });
 

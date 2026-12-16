@@ -58,19 +58,19 @@ it('binds replacement to the current proof, owner and password under lock', func
     $original = $user->email;
     $expired = pendingProof($user, minutes: -1);
     $this->actingAs($user)->get($expired)->assertForbidden();
-    $this->post($expired, ['password' => 'password'])->assertForbidden();
+    $this->post($expired, ['_token' => csrf_token(), 'password' => 'password'])->assertForbidden();
     $old = pendingProof($user);
     $url = pendingProof($user, 'newer@example.test');
     $this->get($old)->assertForbidden();
-    $this->post($old, ['password' => 'password'])->assertForbidden();
+    $this->post($old, ['_token' => csrf_token(), 'password' => 'password'])->assertForbidden();
     $this->get($url)->assertOk()->assertSee('Confirm email change')->assertHeader('Referrer-Policy', 'no-referrer');
-    $this->post($url)->assertSessionHasErrors('password');
-    $this->post($url, ['password' => 'incorrect'])->assertForbidden();
+    $this->post($url, ['_token' => csrf_token()])->assertSessionHasErrors('password');
+    $this->post($url, ['_token' => csrf_token(), 'password' => 'incorrect'])->assertForbidden();
     $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
-    $this->post($url, ['password' => 'password'])->assertForbidden();
+    $this->post($url, ['_token' => csrf_token(), 'password' => 'password'])->assertForbidden();
     $this->actingAs($user);
     Sessions::revoke($user);
-    $this->post($url, ['password' => 'password'])->assertRedirect('/login');
+    $this->post($url, ['_token' => csrf_token(), 'password' => 'password'])->assertRedirect('/login');
     expect($user->refresh()->email)->toBe($original);
 });
 
@@ -78,7 +78,7 @@ it('requires an assured grant on both email confirmation methods', function () {
     $user = enrolledIdentity();
     $url = pendingProof($user);
     $this->actingAs($user)->get($url)->assertRedirect('/login');
-    $this->actingAs($user)->post($url, ['password' => 'password'])->assertRedirect('/login');
+    $this->actingAs($user)->post($url, ['_token' => csrf_token(), 'password' => 'password'])->assertRedirect('/login');
     expect($user->refresh()->pending_digest)->not->toBeNull();
 });
 
@@ -89,12 +89,13 @@ it('enforces CSRF on replacement and private security headers on errors', functi
     $this->actingAs($user);
     $this->app['env'] = 'local';
     $error = $this->post($url, ['password' => 'password'])->assertStatus(419);
+    $this->post($url, ['password' => 'password'], ['Sec-Fetch-Site' => 'same-origin'])->assertStatus(419);
     $this->app['env'] = 'testing';
     Route::get('/security/test-failure', fn () => throw new RuntimeException('secret-marker'));
     Log::spy();
     $failure = $this->get('/security/test-failure')->assertServerError()->assertDontSee('secret-marker');
     Log::shouldHaveReceived('error')->once()->with('Identity request failed', ['type' => RuntimeException::class]);
-    foreach ([$error, $failure, $this->get($url.'x')->assertForbidden(), $this->post($url)->assertRedirect()] as $response) {
+    foreach ([$error, $failure, $this->get($url.'x')->assertForbidden(), $this->post($url, ['_token' => csrf_token()])->assertRedirect()] as $response) {
         $response->assertHeader('Referrer-Policy', 'no-referrer')->assertHeader('X-Frame-Options', 'DENY');
         expect($response->headers->get('Cache-Control'))->toContain('private', 'no-store')
             ->and($response->headers->get('Content-Security-Policy'))->toContain("script-src 'self'");
@@ -183,6 +184,6 @@ it('explains recovery restrictions and refuses recovery codes for factor changes
     $this->post('/login', ['email' => $user->email, 'password' => 'password']);
     $this->post('/challenge', ['code' => $codes[0]]);
     $this->get('/security')->assertSee('private review');
-    $this->post('/security/mfa/disable',['password' => 'password', 'code' => $codes[1]])->assertSessionHasErrors('code');
+    $this->post('/security/mfa/disable', ['password' => 'password', 'code' => $codes[1]])->assertSessionHasErrors('code');
     expect($user->refresh()->totp_secret)->not->toBeNull()->and($user->recovery)->toHaveCount(9);
 });

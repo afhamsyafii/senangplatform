@@ -29,6 +29,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 return false;
             }
         });
-        $exceptions->dontFlash(['g-recaptcha-response', 'token', 'code', 'recovery_code']);
+        $exceptions->dontFlash(['g-recaptcha-response', 'token', '_token', 'code', 'recovery_code']);
         $exceptions->respond(WebBoundary::headers(...));
     })->create();
