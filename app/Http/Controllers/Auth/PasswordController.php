@@ -2,31 +2,32 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
+use App\Identity\Audit;
+use App\Identity\Factors;
+use App\Identity\Notice;
+use App\Identity\Sessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
-class PasswordController extends Controller
+final class PasswordController
 {
-    /**
-     * Update the user's password.
-     */
     public function update(Request $request): RedirectResponse
     {
-        $validated = $request->validateWithBag('updatePassword', [
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
-        ]);
+        $data = $request->validateWithBag('updatePassword', ['current_password' => 'required|string|max:1024', 'password' => Factors::rules()]);
+        DB::transaction(function () use ($data, $request) {
+            $user = Sessions::locked($request);
+            if (! $user->matches($data['current_password'])) {
+                throw ValidationException::withMessages(['current_password' => __('auth.password')])->errorBag('updatePassword');
+            }
+            $user->password = Hash::make($data['password']);
+            Sessions::revoke($user, $request);
+            Audit::record('password.change', $user);
+        });
+        Notice::deliver($request->user(), 'Your password was changed.');
 
-        $request->user()->forceFill([
-            'remember_token' => Str::random(60),
-            'password' => Hash::make($validated['password']),
-        ])->save();
-        $request->session()->regenerate();
-
-        return back()->with('status', 'password-updated');
+        return to_route('profile.edit')->with('status', 'Password updated. Other sessions signed out.');
     }
 }

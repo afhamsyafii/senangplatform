@@ -39,7 +39,7 @@ it('gives the same password recovery response for unknown and known accounts', f
     Notification::fake();
     $user = User::factory()->create();
     foreach ([$user->email, 'absent@example.test'] as $email) {
-        $this->post('/forgot-password', compact('email'))->assertSessionHasNoErrors()->assertSessionHas('status', 'If the account is eligible, a reset link will be sent.');
+        $this->post('/forgot-password', compact('email'))->assertSessionHasNoErrors()->assertSessionHas('status', 'Request received. Eligible accounts can continue through the test inbox.');
     }
 });
 
@@ -129,7 +129,7 @@ it('enforces the production script policy and secure host-only cookies under HTT
 it('rejects an invalid reset token without revealing the email or flashing the token', function () {
     $user = User::factory()->create();
     foreach ([$user->email, 'absent@example.test'] as $email) {
-        $this->post('/reset-password', ['email' => $email, 'password' => 'next-password', 'password_confirmation' => 'next-password', 'token' => 'invalid'])
+        $this->post('/reset-password', ['email' => $email, 'password' => 'next-password-secure', 'password_confirmation' => 'next-password-secure', 'token' => 'invalid'])
             ->assertSessionHasErrors(['email' => __('passwords.token')])->assertSessionMissing('_old_input.token');
     }
 });
@@ -140,7 +140,7 @@ it('does not remove an image still referenced by another profile', function () {
     $disk->put($path, 'existing');
     $user = User::factory()->create(['file_path' => $path]);
     User::factory()->create(['file_path' => $path]);
-    $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
+    $this->actingAs($user)->post('/profile/deletion', ['password' => 'password', 'confirmation' => 'yes'])->assertRedirect('/profile');
     $disk->assertExists($path);
 });
 

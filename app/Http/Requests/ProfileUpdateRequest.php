@@ -18,12 +18,12 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'profile_image' => ['sometimes', 'file', 'max:2048', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096'],
-            'current_password' => [Rule::requiredIf($this->input('email') !== $this->user()->email), 'nullable', 'string', 'current_password'],
+            'current_password' => [Rule::requiredIf($this->input('email') !== $this->user()->email), 'nullable', 'string', 'max:1024'],
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
                 'string',
-                'lowercase',
+
                 'email',
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),

@@ -1,3 +1,7 @@
+# Phase 03 · central authentication and identity
+
+Phase 02 and 02A accepted at a3d04c1. [SP2-ODR-002](../governance/decisions/SP2-ODR-002.md) grants development implementation only. See [completion evidence](phase-03-completion-report.md). Next gates are independent review, remediation, explicit acceptance and an owner-controlled development merge. Phase 04 requires a separately approved scope and verified merged baseline. Legal, retention, live mail, hosting and production permissions remain open. Historical plans follow.
+
 # Phase 02 authorised • 15 December 2026
 
 [SP2-ODR-001](../governance/decisions/SP2-ODR-001.md) authorises public discovery on the merged foundation. Preserve pending link states and obtain independent review before merging. Phase 03 requires separate approval. Earlier recommendations follow.

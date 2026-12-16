@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\IdentityBudget;
 use App\Http\Middleware\WebBoundary;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,8 +17,18 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(WebBoundary::class);
+        $middleware->alias(['identity.limit' => IdentityBudget::class]);
+        $middleware->redirectUsersTo('/profile');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['g-recaptcha-response', 'token']);
+        // Never send SQL bindings or exception messages from an identity request to logs.
+        $exceptions->report(function (Throwable $error) {
+            if (request()->is('login', 'register', 'challenge', 'forgot-password', 'reset-password*', 'confirm-password', 'password', 'profile*', 'security*', 'verify-email*', 'email/*', 'logout')) {
+                logger()->error('Identity request failed', ['type' => get_class($error)]);
+
+                return false;
+            }
+        });
+        $exceptions->dontFlash(['g-recaptcha-response', 'token', '_token', 'code', 'recovery_code']);
         $exceptions->respond(WebBoundary::headers(...));
     })->create();

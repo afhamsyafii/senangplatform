@@ -2,62 +2,63 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
+use App\Identity\Attempts;
+use App\Identity\Audit;
+use App\Identity\Factors;
+use App\Identity\Notice;
+use App\Identity\Sessions;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
-class NewPasswordController extends Controller
+final class NewPasswordController
 {
-    /**
-     * Display the password reset view.
-     */
     public function create(Request $request): View
     {
-        return view('auth.reset-password', ['request' => $request]);
+        return view('auth.reset-password', compact('request'));
     }
 
-    /**
-     * Handle an incoming new password request.
-     *
-     * @throws ValidationException
-     */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'token' => ['required', 'string', 'max:256'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
-
-        // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise we will parse the error and return the response.
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function (User $user) use ($request) {
-                $user->forceFill([
-                    'password' => Hash::make($request->password),
-                    'remember_token' => Str::random(60),
-                ])->save();
-
-                event(new PasswordReset($user));
+        $data = $request->validate(['token' => 'required|string|max:256', 'email' => 'required|string|email|max:255', 'password' => Factors::rules()]);
+        $user = ! Attempts::reserve('reset:'.User::keyFor($data['email']), 5) ? null : DB::transaction(function () use ($data) {
+            /** @var User|null $user */
+            $user = User::query()->where('email_key', User::keyFor($data['email']))->lockForUpdate()->first();
+            if (! $user?->eligible()) {
+                return null;
             }
-        );
+            try {
+                if (! Password::tokenExists($user, $data['token'])) {
+                    return null;
+                }
+            } catch (\RuntimeException $error) {
+                // A pre-transition bcrypt token cannot be checked with the Argon2id repository.
+                if ($error instanceof QueryException) {
+                    throw $error;
+                }
 
-        // If the password was successfully reset, we will redirect the user back to
-        // the application's home authenticated view. If there is an error we can
-        // redirect them back to where they came from with their error message.
-        return $status == Password::PASSWORD_RESET
-                    ? redirect()->route('login')->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __('passwords.token')]);
+                return null;
+            }
+            $user->password = Hash::make($data['password']);
+            Sessions::revoke($user);
+            Audit::record('password.reset', $user);
+
+            return $user;
+        });
+        if (! $user) {
+            Audit::record('password.reset', null, false);
+            throw ValidationException::withMessages(['email' => __('passwords.token')]);
+        }
+        event(new PasswordReset($user));
+        Notice::deliver($user, 'Your password was reset.');
+
+        return to_route('login')->with('status', __('passwords.reset'));
     }
 }

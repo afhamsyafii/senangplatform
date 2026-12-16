@@ -3,8 +3,8 @@
 use Illuminate\Support\Str;
 
 return [
-    // Keep existing session payloads readable across the Laravel 13 upgrade.
-    'serialization' => 'php',
+    // Phase 03 requires fresh authentication. Never deserialize legacy PHP payloads.
+    'serialization' => 'json',
 
     /*
     |--------------------------------------------------------------------------
@@ -49,7 +49,7 @@ return [
     |
     */
 
-    'encrypt' => env('SESSION_ENCRYPT', false),
+    'encrypt' => true,
 
     /*
     |--------------------------------------------------------------------------

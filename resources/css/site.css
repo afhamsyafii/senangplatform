@@ -187,3 +187,31 @@ form small,[role=alert] {color:#ac2334}
 .workspace svg {color:var(--cyan);flex:none}
 @media(min-width:741px) and (max-width:1150px){footer .grid {grid-template-columns:repeat(4,minmax(0,1fr))}footer .brand {white-space:normal}}
 @media(max-width:600px){.discovery .product {gap:10px}footer .grid {gap:15px}}
+
+.identity-page {background:var(--mist);min-height:100vh}
+.account {display:grid;grid-template-columns:4fr 5fr;max-width:980px;margin-block:clamp(28px,7vw,100px);box-shadow:0 16px 60px #11387514;border-radius:22px;background:white}
+.account > div {min-width:0;padding:clamp(22px,4vw,60px)}
+.account .intro {background:radial-gradient(ellipse at 100% 100%,#124db2,transparent 70%),var(--night);border-radius:22px 0 0 22px}
+.intro svg {color:var(--cyan);margin:0 0 34px}
+.intro nav {display:grid;gap:14px;margin-top:32px}
+.intro nav a {text-decoration:underline;text-underline-offset:4px}
+.intro button {padding:0;color:var(--cyan)}
+.account .panel h2 {font-size:1.65rem}
+.account .panel form {display:grid;gap:12px;margin-bottom:24px}
+.account .panel input {min-width:0}
+.account .panel input[type=checkbox] {display:inline-block;min-height:0;width:18px;height:18px;vertical-align:middle}
+.account .panel label {font-weight:600;color:var(--ink)}
+.account .panel .btn {margin-top:10px}
+.account .panel details,.device {border-top:1px solid var(--line);padding-block:16px}
+.account .panel summary {margin-bottom:10px}
+.account .panel [role=alert] {color:#9b1937}
+.account .panel [role=status],.account .panel code {display:block;padding:10px;background:var(--mist);color:var(--ink);margin-bottom:10px}
+.credential {position:relative;margin-top:-12px}
+.credential input {padding-right:76px}
+.credential button {position:absolute;right:6px;top:9px;bottom:3px;min-width:58px}
+@media(max-width:760px){
+    .account {display:block}
+    .account .intro {border-radius:22px 22px 0 0}
+    .intro svg {display:none}
+    .intro nav {display:flex;flex-wrap:wrap;margin-top:16px}
+}

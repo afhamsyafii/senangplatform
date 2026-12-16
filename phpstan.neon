@@ -1,6 +1,13 @@
 parameters:
     level: 5
     paths:
+        - app/Http/Middleware/IdentityBudget.php
+        - app/Identity
+        - app/Http/Controllers/Auth
+        - app/Http/Controllers/ProfileController.php
+        - app/Http/Requests/ProfileUpdateRequest.php
+        - app/Http/Middleware/IdentitySession.php
+        - app/Models/User.php
         - app/Services
         - app/Http/Controllers/DiscoveryController.php
         - app/Http/Controllers/PublicIndexController.php
