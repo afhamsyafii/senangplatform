@@ -147,12 +147,18 @@ final class Marketplace
             $v = $app && $state ? Registry::versions()->where('v.id', $expected)->where('v.solution_id', $id)->lockForUpdate()->first() : null;
             $url = $app ? Registry::target($v, $id, $app->slug) : null;
             if (! $url) {
-                Audit::record('launch.denied', $member, false, $member);
+                // Resolve historical IDs even after unpublication or revocation. Never trust a submitted ID alone.
+                $solution = DB::table('solutions')->where('id', $id)->value('id');
+                $reviewed = DB::table('destination_versions as v')
+                    ->join('registry_actions as evidence', 'evidence.version_id', '=', 'v.id')
+                    ->where('v.solution_id', $id)->where('v.id', $expected)
+                    ->where('evidence.action', 'approve')->value('v.id');
+                Audit::launch($member, false, $solution, $reviewed);
 
                 return null;
             }
             DB::table('launch_events')->insert(['user_id' => $member->id, 'solution_id' => $id, 'version_id' => $expected, 'issued_at' => now()]);
-            Audit::record('redirect.issued', $member);
+            Audit::launch($member, true, $id, $expected);
 
             return $url;
         }, 3);
