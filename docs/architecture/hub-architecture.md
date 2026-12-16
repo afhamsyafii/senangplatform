@@ -10,6 +10,6 @@ The workspace runs inside the existing Laravel web application. Blade renders th
 4. Detail requests constrain the slug, eager load active features and pricing, and fetch up to three published tutorials and four same-category alternatives. Cards use local approved images or initials and link internally. EditorialHtml filters rich content. Destination gates logos and product URLs. No per-card relationship queries. Discover groups visible rows by ordered category, 12 groups per page.
 5. Account settings links to existing identity controllers. Preferences use their own transactional service. No password, MFA or session operations move into that service.
 
-## Extension boundaries
+## Phase 05 integration
 
-Provider and access filters require reliable Phase 05 catalogue fields. A future managed launch would require fresh server-side access and destination approval. Saved state and history need independent ownership, uniqueness and privacy rules. Phase 06 may consider explicit preferences only after approval. Announcements need a governed Phase 07/08 source. There are no placeholder routes or data stores for these features.
+[Registry metadata](application-registry.md) extends the directory with reviewed provider and access filters. [Personal collections](saved-applications.md) and [latest redirects](application-launcher.md) precede discovery. The mobile drawer isolates background controls and restores focus. Billing controls share the public script. Personalisation awaits Phase 06 and announcements await a governed Phase 07/08 source.

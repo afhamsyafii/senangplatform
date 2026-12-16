@@ -1,3 +1,7 @@
+# Phase 05
+
+[SP2-ODR-003](docs/governance/decisions/SP2-ODR-003.md) supersedes the Phase 04 stop for marketplace development only. Preserve SP2-SRS-001 v0.1 and all three decisions. Follow the [registry policy](docs/security/destination-approval.md) and [verification guide](docs/testing/phase-05-test-report.md). Use disposable identities and synthetic destinations only. Never promote observed URLs or bypass independent review. No production, real launch, live identity email, privileged provisioning, public registration, legacy administration, SSO, tracking or automatic retention. Stop at independent draft review. No automatic merge or Phase 06. Earlier phase instructions follow.
+
 # Phase 04
 
 [Owner acceptance](docs/assessment/owner-decisions.md) supersedes the Phase 03 stop for Hub development only. Start from the verified PR #3 merge 7363c48. Follow the [Hub boundary](docs/security/hub-access-control.md) and [verification guide](docs/testing/phase-04-test-report.md). Keep encrypted JSON sessions, approved identity controls and PublicCatalogue. Preserve both decision records and SRS v0.1. Only disposable synthetic data. Keep registration, live mail, real staff, legacy admin, tracking, launch, SSO and production closed. Stop at draft review. No merge or Phase 05 without explicit approval. Earlier phase guidance follows.

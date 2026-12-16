@@ -9,4 +9,8 @@
 |Security administrator|Deny|Ordinary members only|Deny|
 |Super administrator|Other verified, active MFA identities only|Other accounts subject to last-super protection|Deny|
 
-The role enum denies unknown permissions. Every non-member must be active, verified and enrolled. Require fresh password and TOTP from the operator. Identity control and user locks serialise changes. A separate one-time bootstrap is the only exception to the ban on self-assignment. Revoke target grants on each transition. Reactivation restores no old grant. No CMS, user search, exports, destination approvals or resource permissions are granted.
+The role enum denies unknown permissions. Every non-member must be active, verified and enrolled. Require fresh password and TOTP from the operator. Identity control and user locks serialise changes. A separate one-time bootstrap is the only exception to the ban on self-assignment. Revoke target grants on each transition. Reactivation restores no old grant. No CMS, user search, exports or web administration permissions are granted.
+
+## Phase 05 private registry permissions
+
+Application managers and super administrators may propose. Security and super administrators may decide, activate or block versions. All three roles may inspect. No other role has access. No self-approval or self-activation. [Review controls](destination-approval.md) require interactive development access, current staff status, password and a fresh authenticator code.
