@@ -15,15 +15,19 @@ if (! isset($legacy,$before) || ! app()->environment('testing')) {
     exit(2);
 }
 $root = dirname($legacy, 2);
-$race = function (string $action, array $first, ?array $second = null) use ($root) {
+$parallel = function (array $jobs) use ($root) {
+    $action = $jobs[0][0];
     $workers = [];
-    foreach ([$first, $second ?? $first] as $n => $payload) {
-        $worker = new Process([PHP_BINARY, __DIR__.'/race.php', (string) $n], base_path(), ['RACE_DIR' => $root], json_encode([$action, $payload], JSON_THROW_ON_ERROR));
+    foreach ($jobs as $n => [$action,$payload]) {
+        $worker = new Process([PHP_BINARY, __DIR__.'/race.php', (string) $n], base_path(), ['RACE_DIR' => $root, 'SESSION_DRIVER' => 'database'], json_encode([$action, $payload], JSON_THROW_ON_ERROR));
         $worker->start();
         $workers[] = $worker;
     }
-    for ($i = 0; $i < 400 && (! file_exists("$root/ready0") || ! file_exists("$root/ready1")); $i++) {
+    for ($i = 0; $i < 2500 && count(glob("$root/ready*")) !== count($workers); $i++) {
         usleep(10000);
+    }
+    if (count(glob("$root/ready*")) !== count($workers)) {
+        throw new RuntimeException('workers not ready');
     }
     touch("$root/go");
     $results = [];
@@ -35,10 +39,17 @@ $race = function (string $action, array $first, ?array $second = null) use ($roo
         $results[] = $worker->getOutput();
     }
     sort($results);
-    checkDatabase($results === ['accepted', 'denied'], "one winner in $action race");
-    foreach (['ready0', 'ready1', 'go'] as $file) {
-        unlink("$root/$file");
+    foreach ([...glob("$root/ready*"), "$root/go", "$root/paused", "$root/resume"] as $file) {
+        if (is_file($file)) {
+            unlink($file);
+        }
     }
+
+    return $results;
+};
+$race = function (string $action, array $first, ?array $second = null) use ($parallel) {
+    $results = $parallel([[$action, $first], [$action, $second ?? $first]]);
+    checkDatabase($results === ['accepted', 'denied'], "one winner in $action race");
 };
 $legacyUser = User::query()->firstOrFail();
 checkDatabase($legacyUser->role === Role::Member && ! $legacyUser->hasVerifiedEmail() && $legacyUser->email_key === User::keyFor($legacyUser->email), 'legacy member default and canonical backfill');
@@ -80,3 +91,5 @@ DB::table('identity_sessions')->insert(['reference' => $ref, 'user_id' => $u->id
 $u->delete();
 checkDatabase(! DB::table('identity_sessions')->where('reference', $ref)->exists() && DB::table('identity_events')->where('target', $u->id)->exists(), 'session cascade and independent audit history');
 DB::rollBack();
+
+require __DIR__.'/transitions.php';
