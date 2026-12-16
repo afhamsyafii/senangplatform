@@ -49,7 +49,7 @@
             <div>
                 <p class="kicker">Senang Hub</p>
                 <h2>{{ __('Your digital workspace, simplified.') }}</h2>
-                <p>{{ __('Coming in a future release.') }} {{ __('The planned personal dashboard will bring saved applications, recent visits and recommendations together.') }}</p>
+                <p>{{ __('In this development workspace, verified members can browse applications, set preferences and manage their Senang account.') }}</p>
                 @if(\App\Http\Controllers\Auth\RegisteredUserController::enabled())
                 <a href="{{ route('register') }}">Create a Senang account</a>
                 @else
@@ -57,10 +57,10 @@
                 @endif
             </div>
             <figure class="workspace">
-                <figcaption>{{ __('Coming in a future release — Concept preview.') }}</figcaption>
-                <strong>{{ __('My Applications') }}</strong>
+                <figcaption>{{ __('Workspace preview for verified members') }}</figcaption>
+                <strong>{{ __('Senang Hub') }}</strong>
                 <ul>
-                    @foreach(['Saved applications'=>'M6 3h12v18l-6-4-6 4Z','Recommendations'=>'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z','Recent access'=>'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2'] as $label=>$path)
+                    @foreach(['Application directory'=>'M6 3h12v18l-6-4-6 4Z','Preferences'=>'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z','Account security'=>'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2'] as $label=>$path)
                         <li>
                             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="{{ $path }}"/></svg>
                             {{ __($label) }}

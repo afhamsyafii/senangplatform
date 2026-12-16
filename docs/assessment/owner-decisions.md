@@ -29,3 +29,9 @@ No owner approval is implied by a passing check. SP2-SRS-001 v0.1 remains “Dra
 - Retain a modular monolith on Laravel 13 and PHP 8.4. Confirm hosting compatibility and the patch owner.
 - Keep public registration disabled until Phase 03 review. Keep all administrative routes locked and the production website unchanged. Confirm staff continuity and [external deployment isolation](../operations/deployment.md) before a development merge.
 - Verify and approve each application destination explicitly. Keep visitor tracking and SSO disabled. Decide privacy, retention and operational policies separately.
+
+## Phase 04 development authorisation
+
+In “OWNER ACCEPTANCE — PHASE 03 & PHASE 03A” the owner formally accepted b545b8633bf4d3ad684bc459afc3d161dfa734b8 and the documented operational dependencies for continued development. The owner authorised manual merge of PR #3 and Phase 04 after verification. GitHub records afhamsyafii merging that head into a3d04c1a590585f9d795bd84fafc4d786b542d0d at 7363c48d60366257da7b9f29c046b158968805ec. Its tree matches the reviewed head. No intervening changes. Feature branch feature/phase-04-senang-hub starts there.
+
+Development only. Preserve SP2-ODR-001, SP2-ODR-002, SRS v0.1 and approved controls. Registration, live identity email, real staff provisioning, legacy administration, tracking, application launching, external SSO and production deployment remain unauthorised. Stop at a new draft PR for independent review and owner acceptance.

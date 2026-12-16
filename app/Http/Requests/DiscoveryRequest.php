@@ -19,7 +19,7 @@ final class DiscoveryRequest extends FormRequest
     {
         $base = ['q' => ['nullable', 'string', 'max:100'], 'page' => ['nullable', 'integer', 'min:1', 'max:100000']];
 
-        return $base + ($this->routeIs('platforms.index') ? [
+        return $base + ($this->routeIs('platforms.index', 'hub.apps') ? [
             'category' => ['nullable', 'string', 'max:255'],
             'sort' => ['nullable', 'string', 'in:default,az,za'],
         ] : [
@@ -30,7 +30,7 @@ final class DiscoveryRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): void
     {
-        throw new HttpResponseException(response()->view('frontend.invalid', ['errorsList' => $validator->errors()->all(), 'reset' => $this->route()->getName()], 422));
+        throw new HttpResponseException(response()->view($this->routeIs('hub.apps') ? 'hub.invalid' : 'frontend.invalid', ['errorsList' => $validator->errors()->all(), 'reset' => $this->route()->getName()], 422));
     }
 
     public function filters(): array

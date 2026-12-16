@@ -108,7 +108,7 @@ it('does not present a stale user on public routes or prune active, foreign or r
     $foreign = syntheticSession(User::factory()->create());
     $expired = syntheticSession($user);
     DB::table('identity_sessions')->whereIn('reference', [$expired, $foreign])->update(['seen' => now()->subHours(3)->timestamp]);
-    $this->actingAs($user)->get('/')->assertSee('href="'.route('profile.edit').'"', false);
+    $this->actingAs($user)->get('/')->assertSee('href="'.route('hub.overview').'"', false);
     $current = session('identity_ref');
     Audit::record('login', $user);
     $this->artisan('identity:expired '.$user->id)->assertSuccessful();
@@ -120,7 +120,7 @@ it('does not present a stale user on public routes or prune active, foreign or r
     $this->assertDatabaseHas('identity_events', ['event' => 'login']);
     $this->get('/security')->assertOk();
     DB::table('identity_sessions')->where('reference', $current)->delete();
-    $this->get('/')->assertDontSee('href="'.route('profile.edit').'"', false);
+    $this->get('/')->assertDontSee('href="'.route('hub.overview').'"', false);
     $this->get('/security')->assertRedirect('/login');
 });
 

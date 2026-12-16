@@ -35,7 +35,7 @@ Route::get('/robots.txt', [PublicIndexController::class, 'robots'])->name('robot
 Route::get('/{slug}/videos', [DiscoveryController::class, 'videos'])->where('slug', '(?!admin/|hub/|login/|register/|dashboard/|profile/|storage/|assets/)[a-zA-Z0-9_-]+')->name('solutions.videos');
 
 Route::middleware(['auth', IdentitySession::class])->group(function () {
-    Route::get('/dashboard', fn () => to_route('profile.edit'))->name('dashboard');
+    Route::get('/dashboard', fn () => to_route(request()->user()->hasVerifiedEmail() ? 'hub.overview' : 'profile.edit'))->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('identity.limit:6,profile')->name('profile.update');
     Route::post('/profile/deletion', [ProfileController::class, 'deletion'])->middleware('identity.limit:5,delete')->name('deletion.request');
@@ -91,3 +91,4 @@ Route::middleware(['auth', IdentitySession::class, 'can:access-admin'])->group(f
 });
 
 require __DIR__.'/auth.php';
+require __DIR__.'/hub.php';

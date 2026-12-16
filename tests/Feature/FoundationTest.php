@@ -26,7 +26,7 @@ it('protects successful and error responses', function (string $path, int $statu
         ->assertHeader('Permissions-Policy')
         ->assertHeader('Content-Security-Policy')
         ->assertDontSee(base_path())->assertDontSee('APP_KEY');
-})->with([['/', 200], ['/up', 200], ['/.env', 404], ['/missing', 404], ['/hub', 404]]);
+})->with([['/', 200], ['/up', 200], ['/.env', 404], ['/missing', 404], ['/hub', 302]]);
 
 it('keeps admin operations closed even to signed in users', function () {
     $this->get('/admin/dashboard')->assertRedirect('/login');

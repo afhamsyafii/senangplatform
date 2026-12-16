@@ -124,6 +124,8 @@ def run(engine, directory):
             page.goto(origin+'/verify-email')
             check('verification')
             inbox('/verify-email/')
+            assert page.url==origin+'/hub'
+            page.goto(origin+'/profile')
             check('profile')
             assert page.goto(origin+'/admin/dashboard').status==403
             check('denied')
@@ -186,6 +188,8 @@ def run(engine, directory):
             check('challenge')
             field('code',recovery)
             click('Continue')
+            assert page.url==origin+'/hub'
+            page.goto(origin+'/profile')
             page.get_by_text('Request account deletion',exact=True).click()
             check('deletion')
             page.check('[name=confirmation]')
