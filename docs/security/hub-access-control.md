@@ -31,3 +31,9 @@ Only exact generated internal URLs are accepted as continuations. Dynamic detail
 MemberPreferences rechecks eligibility, verification, grant and deletion inside the write transaction. A client cannot choose the owner or write role or timestamp fields. Existing sensitive operations remain under Phase 03 reauthentication. The public header checks grant validity and eligibility independently of presentation.
 
 WebBoundary adds private no-store, no-referrer, CSP and noindex on Hub responses. The exception reporter omits request data and SQL bindings. Hub markup has no public structured data or sitemap entries. The catalogue sanitiser and destination checks remain active. No tracking, legacy admin, public registration, real launch or federation is enabled. [Managed redirects](../architecture/application-launcher.md) require isolated synthetic approval. No registry management web routes exist.
+
+## Dashboard and audit separation
+
+Overview previews reuse the full cards' protected POST form. Favourite saves appear once across the two collection previews. Recent rows show latest redirect time and current eligibility. Hidden products remain excluded. A saved relationship grants no launch privilege.
+
+Member history reads only scoped launch_events. No Hub, public, export or legacy administration route reads restricted launch decisions. Clearing removes the caller's personal history while identity_events and registry_actions survive. Internal application, version and member IDs can reveal associations. Future operational access requires explicit authorisation, purpose limits and retention review. No scheduled erasure or second member feed is enabled.

@@ -1,5 +1,7 @@
 # Phase 05 review · Senang Hub application marketplace
 
+[Phase 05A reassessment](phase-05a-closeout-report.md) supersedes the initial verification totals. PR #5 was delivered as draft and remains unmerged.
+
 ## A. Executive verdict
 
 |Decision|Verdict|
@@ -103,7 +105,7 @@ Local pre-publication snapshot. The PR delivery record supplies the final AC-05-
 |AC-05-56|Engineering and dependency checks reviewed.|PASS|Clean Pint, PHPStan, build, audits and workflow|
 |AC-05-57|Actual browser evidence supplied.|PASS|41 captures indexed|
 |AC-05-58|Traceability and architecture documentation updated.|PASS|73 original IDs plus architecture and policy guides|
-|AC-05-59|New draft pull request delivered.|PARTIAL|Publication follows this commit|
+|AC-05-59|New draft pull request delivered.|PASS|Draft PR #5 verified after publication on reviewed head ea86387|
 |AC-05-60|No production deployment, automatic merge or Phase 06 implementation.|PASS|Feature branch only and later modules deferred|
 
 ## O–T. Decisions and next gates

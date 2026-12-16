@@ -16,3 +16,7 @@ Use php artisan registry:manage ACTION ACTOR_ID SOLUTION_ID in an isolated local
 Recompute SHA-256 over version, solution, slug, proposer, submission time, provider, access and exact proposal bytes. Compare with submission evidence and reviewer input. Seal that digest plus reviewer and review time with the application key. Recheck at activation and launch. Key changes invalidate seals. A change requires another proposal. A first approval can display metadata with launch unavailable. Pending replacements never displace the current version. Revocation never silently falls back to a previous version.
 
 Review must verify authority, intended use, exact path and absence of secrets. Store evidence references only. Real destination verification, staff designation, independent review, privacy, retention and activation decisions remain outstanding. See [register](../content/application-destination-register.md) and [emergency disable](../operations/application-emergency-disable.md).
+
+## Seal invalidation
+
+Member rendering, filters, activation and launch use the same reviewed evidence. Only the current application key verifies a seal. Encryption fallback keys grant no approval. A key change can suppress historical labels and block an enabled pointer. Preserve proposal bytes, recorded digests, decisions and original seals. Never update a seal in place, infer consent from a prior status or bypass reviewer separation. Follow [recovery](../operations/application-emergency-disable.md) under explicit operational authority.

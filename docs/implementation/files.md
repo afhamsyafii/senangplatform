@@ -1,3 +1,83 @@
+# Phase 05A changes from ea86387
+
+[Closeout](phase-05a-closeout-report.md). A added and M modified.
+
+- M `app/Http/Controllers/DiscoveryController.php`
+- M `app/Identity/Audit.php`
+- M `app/Services/Marketplace.php`
+- M `app/Services/Registry.php`
+- A `database/migrations/2026_04_04_000001_extend_launch_audit.php`
+- M `docs/architecture/application-launcher.md`
+- M `docs/architecture/application-registry.md`
+- M `docs/implementation/files.md`
+- M `docs/implementation/phase-05-completion-report.md`
+- A `docs/implementation/phase-05a-closeout-report.md`
+- M `docs/implementation/requirements-traceability.md`
+- M `docs/operations/application-emergency-disable.md`
+- M `docs/security/destination-approval.md`
+- M `docs/security/hub-access-control.md`
+- M `docs/security/launcher-threat-model.md`
+- A `docs/testing/phase-05a-screenshots/README.md`
+- A `docs/testing/phase-05a-screenshots/account-menu-1440.png`
+- A `docs/testing/phase-05a-screenshots/account-menu-375.png`
+- A `docs/testing/phase-05a-screenshots/after-1440.png`
+- A `docs/testing/phase-05a-screenshots/after-375.png`
+- A `docs/testing/phase-05a-screenshots/before-1440.png`
+- A `docs/testing/phase-05a-screenshots/before-375.png`
+- A `docs/testing/phase-05a-screenshots/clear-confirm-1440.png`
+- A `docs/testing/phase-05a-screenshots/clear-confirm-375.png`
+- A `docs/testing/phase-05a-screenshots/cleared-1440.png`
+- A `docs/testing/phase-05a-screenshots/cleared-375.png`
+- A `docs/testing/phase-05a-screenshots/denied-1440.png`
+- A `docs/testing/phase-05a-screenshots/denied-375.png`
+- A `docs/testing/phase-05a-screenshots/details-1440.png`
+- A `docs/testing/phase-05a-screenshots/details-375.png`
+- A `docs/testing/phase-05a-screenshots/directory-1440.png`
+- A `docs/testing/phase-05a-screenshots/directory-375.png`
+- A `docs/testing/phase-05a-screenshots/discover-1440.png`
+- A `docs/testing/phase-05a-screenshots/discover-375.png`
+- A `docs/testing/phase-05a-screenshots/empty-1440.png`
+- A `docs/testing/phase-05a-screenshots/empty-375.png`
+- A `docs/testing/phase-05a-screenshots/empty-library-1440.png`
+- A `docs/testing/phase-05a-screenshots/empty-library-375.png`
+- A `docs/testing/phase-05a-screenshots/favourites-1440.png`
+- A `docs/testing/phase-05a-screenshots/favourites-375.png`
+- A `docs/testing/phase-05a-screenshots/filtered-1440.png`
+- A `docs/testing/phase-05a-screenshots/filtered-375.png`
+- A `docs/testing/phase-05a-screenshots/library-1440.png`
+- A `docs/testing/phase-05a-screenshots/library-375.png`
+- A `docs/testing/phase-05a-screenshots/multiple-favourites-1440.png`
+- A `docs/testing/phase-05a-screenshots/multiple-favourites-375.png`
+- A `docs/testing/phase-05a-screenshots/navigation-375.png`
+- A `docs/testing/phase-05a-screenshots/onboarding-1440.png`
+- A `docs/testing/phase-05a-screenshots/onboarding-375.png`
+- A `docs/testing/phase-05a-screenshots/preferences-1440.png`
+- A `docs/testing/phase-05a-screenshots/preferences-375.png`
+- A `docs/testing/phase-05a-screenshots/recent-1440.png`
+- A `docs/testing/phase-05a-screenshots/recent-375.png`
+- A `docs/testing/phase-05a-screenshots/settings-1440.png`
+- A `docs/testing/phase-05a-screenshots/settings-375.png`
+- A `docs/testing/phase-05a-screenshots/synthetic-receipt-1440.png`
+- A `docs/testing/phase-05a-screenshots/synthetic-receipt-375.png`
+- A `docs/testing/phase-05a-screenshots/unavailable-1440.png`
+- A `docs/testing/phase-05a-screenshots/unavailable-375.png`
+- A `docs/testing/phase-05a-screenshots/unknown-metadata-1440.png`
+- A `docs/testing/phase-05a-screenshots/unknown-metadata-375.png`
+- A `docs/testing/phase-05a-screenshots/workspace-1440.png`
+- A `docs/testing/phase-05a-screenshots/workspace-375.png`
+- A `docs/testing/phase-05a-test-report.md`
+- M `resources/css/hub.css`
+- M `resources/js/hub.js`
+- M `resources/views/components/hub/actions.blade.php`
+- A `resources/views/components/hub/launch.blade.php`
+- A `resources/views/components/hub/preview.blade.php`
+- M `resources/views/hub/overview.blade.php`
+- M `tests/Browser/hub.py`
+- M `tests/Database/marketplace.php`
+- A `tests/Database/reviewed-metadata.php`
+- M `tests/Database/verify.php`
+- M `tests/Feature/MarketplaceTest.php`
+
 # Phase 05 changes from ebcef1c
 
 [Review report](phase-05-completion-report.md). A added and M modified.

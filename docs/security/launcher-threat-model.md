@@ -12,3 +12,8 @@
 |Provider changes after navigation|Only the initial redirect is controlled. Recheck provider authority and downstream behaviour before any future activation. A malicious provider or later redirect remains outside platform control.|
 
 Production and ordinary development CSP retain form-action self. Only isolated test Hub responses with the synthetic gate include the fixture path because some browsers apply form-action to the redirect. Tests terminate HTTPS on loopback. The fixture cannot forward requests. Outside testing the resolver always denies launches.
+
+## Additional findings from review
+
+- A trusted-looking altered label could mislead selection even with redirect checks intact. Verify both actor-bound digests and sealed content before returning options, results or actions. Corruption yields unknown fields. Compromise of the signing key and evidence store together remains a risk.
+- Counting restricted outcomes alone lost attribution after personal clearing. Minimal ID snapshots preserve the association. Those IDs remain linkable personal information. Limit database and backup access, require a separately authorised investigation workflow and avoid analytics reuse. No retention schedule has been approved.
