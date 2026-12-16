@@ -10,7 +10,7 @@
             <p>{{ __('We review destinations before linking to a website. Providers manage their own accounts, prices and subscriptions. A Senang account does not give access to other services.') }}</p>
         </div>
         <h2>{{ __('What comes next?') }}</h2>
-        <p>{{ __('Senang Hub is a planned workspace for saved applications and personalised discovery. Senang ID is a future identity concept. Neither service is open for registration.') }}</p>
+        <p>{{ __('Senang Hub is a development workspace for verified members to browse the catalogue and manage preferences. Senang ID is a future identity concept. Neither service is open for registration.') }}</p>
         <a href="{{ route('faq') }}">{{ __('Read the FAQs') }} →</a>
     </section>
 </x-site.layout>

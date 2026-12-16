@@ -13,6 +13,7 @@
             <a href="{{ route('contact') }}" @if(request()->routeIs('contact')) aria-current="page" @endif>{{ __('Contact') }}</a>
         </nav>
         @php($signedIn = auth()->check() && \App\Identity\Sessions::valid(request(), auth()->user()))
-        <a class="btn signin" href="{{ $signedIn ? route('profile.edit') : route('login') }}">{{ $signedIn ? __('Profile') : __('Sign in') }} <span aria-hidden="true"><x-site.arrow/></span></a>
+        @php($hub = $signedIn && auth()->user()->hasVerifiedEmail() && !auth()->user()->deletion_requested_at)
+        <a class="btn signin"  href="{{ $signedIn ? route($hub?'hub.overview':'profile.edit') : route('login') }}">{{ $signedIn ? __($hub?'Senang Hub':'Profile') : __('Sign in') }} <span aria-hidden="true"><x-site.arrow/></span></a>
     </div>
 </header>
