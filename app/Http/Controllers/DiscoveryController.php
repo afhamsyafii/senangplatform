@@ -30,7 +30,7 @@ final class DiscoveryController extends Controller
         try {
             $categories = PublicCatalogue::categories();
             $query = PublicCatalogue::products();
-            $this->search($query, ['name', 'overview', 'category'], $filters['q'] ?? null);
+            $this->search($query, $request->routeIs('hub.apps') ? ['name', 'overview', 'category', 'solution_content'] : ['name', 'overview', 'category'], $filters['q'] ?? null);
             if (isset($filters['category'])) {
                 $query->where('category', $filters['category']);
             }
@@ -44,7 +44,7 @@ final class DiscoveryController extends Controller
             return response()->view('frontend.unavailable', [], 503);
         }
 
-        return view('frontend.directory', compact('filters', 'categories', 'products'));
+        return view($request->routeIs('hub.apps') ? 'hub.apps' : 'frontend.directory', compact('filters', 'categories', 'products'));
     }
 
     public function show(string $slug): View
@@ -56,7 +56,7 @@ final class DiscoveryController extends Controller
         $videos = PublicCatalogue::tutorials()->where('solution_id', $product->getAttribute('id'))->limit(3)->get();
         $related = PublicCatalogue::products()->where('category', $product->getAttribute('category'))->whereKeyNot($product->getAttribute('id'))->orderBy('id')->limit(4)->get();
 
-        return view('frontend.detail', compact('product', 'videos', 'related'));
+        return view(request()->routeIs('hub.detail') ? 'hub.detail' : 'frontend.detail', compact('product', 'videos', 'related'));
     }
 
     public function solutions(): View

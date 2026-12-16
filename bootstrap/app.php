@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Never send SQL bindings or exception messages from an identity request to logs.
         $exceptions->report(function (Throwable $error) {
-            if (request()->is('login', 'register', 'challenge', 'forgot-password', 'reset-password*', 'confirm-password', 'password', 'profile*', 'security*', 'verify-email*', 'email/*', 'logout')) {
+            if (request()->is('hub', 'hub/*', 'login', 'register', 'challenge', 'forgot-password', 'reset-password*', 'confirm-password', 'password', 'profile*', 'security*', 'verify-email*', 'email/*', 'logout')) {
                 logger()->error('Identity request failed', ['type' => get_class($error)]);
 
                 return false;

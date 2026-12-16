@@ -50,7 +50,7 @@ final class WebBoundary
         $response->headers->set('Referrer-Policy', 'no-referrer');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-        if (! app()->isProduction()) {
+        if (! app()->isProduction() || request()->is('hub', 'hub/*')) {
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
         }
 

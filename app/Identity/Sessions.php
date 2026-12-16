@@ -3,6 +3,7 @@
 namespace App\Identity;
 
 use App\Models\User;
+use App\Services\PublicCatalogue;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -81,9 +82,24 @@ final class Sessions
     public static function intended(Request $r): string
     {
         $path = $r->session()->pull('url.intended');
+        if ($r->user()?->deletion_requested_at) {
+            return '/profile';
+        }
         foreach (['profile.edit', 'security', 'verification.notice', 'mfa.setup'] as $name) {
             if ($path === route($name)) {
                 return route($name, absolute: false);
+            }
+        }
+
+        if ($r->user()?->hasVerifiedEmail() && is_string($path)) {
+            foreach (['overview', 'apps', 'discover', 'settings', 'preferences', 'onboarding'] as $name) {
+                if ($path === route('hub.'.$name)) {
+                    return route('hub.'.$name, absolute: false);
+                }
+            }
+            $slug = basename($path);
+            if (preg_match('/^[A-Za-z0-9_-]{1,255}$/D', $slug) && $path === route('hub.detail', $slug) && PublicCatalogue::products()->where('slug', $slug)->exists()) {
+                return route('hub.detail', $slug, false);
             }
         }
 
