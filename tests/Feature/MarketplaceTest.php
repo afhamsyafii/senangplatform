@@ -223,3 +223,67 @@ it('blocks real origins even with a matching product link and keeps Hub links in
     DB::table('pricing_plans')->insert(['solution_id' => 1, 'plan_name' => 'Example', 'cta_url' => $url]);
     $this->actingAs(User::factory()->create())->get('/hub/apps/demo')->assertOk()->assertSee('Example')->assertDontSee($url)->assertDontSee('Open application');
 });
+
+it('withdraws untrusted labels, options and launch actions across member views', function () {
+    $body = marketActive();
+    $this->actingAs(User::factory()->create());
+    $this->put('/hub/apps/1/favourite')->assertRedirect();
+    $this->post('/hub/apps/1/launch', $body)->assertStatus(303);
+    $this->get('/hub/apps/demo')->assertSee('Synthetic Provider')->assertSee('Separate account required')->assertSee('Open application');
+    DB::table('destination_versions')->update(['provider' => 'Unreviewed Publisher']);
+    foreach (['/hub', '/hub/apps', '/hub/apps/demo', '/hub/my-apps', '/hub/favourites', '/hub/recent'] as $path) {
+        $this->get($path)->assertOk()->assertSee('Test Catalogue')->assertDontSee('Synthetic Provider')->assertDontSee('Unreviewed Publisher')->assertDontSee('Open application');
+    }
+    $this->get('/hub/apps/demo')->assertDontSee('Separate account required');
+    $this->post('/hub/apps/1/launch', $body)->assertForbidden()->assertHeaderMissing('Location');
+});
+
+it('counts verified provider and access matches before slicing mixed pages', function () {
+    marketActive();
+    foreach (range(2, 14) as $id) {
+        DB::table('solutions')->insert(['name' => "Item $id", 'slug' => "item-$id", 'category' => 'Learning']);
+        $ref = marketProposal();
+        foreach (['propose', 'approve'] as $action) {
+            $staff = marketStaff();
+            $ref = Registry::manage($staff->id, 'password', (new Google2FA)->getCurrentOtp($staff->totp_secret), $action, $id, $ref);
+            expect($ref)->not->toBeNull();
+        }
+    }
+    DB::table('destination_versions')->where('id', 1)->update(['access' => 'website']);
+    $this->actingAs(User::factory()->create());
+    $provider = 'provider=value%3ASynthetic%20Provider';
+    foreach ([$provider, 'access=account', "$provider&access=account"] as $filter) {
+        $this->get("/hub/apps?$filter")->assertOk()->assertDontSee('Test Catalogue')->assertViewHas('products', fn ($p) => $p->total() === 13 && $p->count() === 12);
+        $this->get("/hub/apps?$filter&page=2")->assertOk()->assertSee('Item 14')->assertViewHas('products', fn ($p) => $p->total() === 13 && $p->count() === 1);
+    }
+    $this->get('/hub/apps?access=website')->assertViewHas('products', fn ($p) => $p->total() === 0);
+    $this->get('/hub/apps?provider=unknown&access=unknown')->assertSee('Test Catalogue')->assertViewHas('products', fn ($p) => $p->total() === 1);
+});
+
+it('requires testing even for a fully activated and sealed synthetic target', function () {
+    marketActive();
+    $version = Registry::versions()->first();
+    app()['env'] = 'local';
+    expect(Registry::reviewed($version, 1, 'demo'))->toBeTrue();
+    expect(Registry::target($version, 1, 'demo'))->toBeNull();
+});
+
+it('retains only typed restricted evidence and never attributes invented references', function () {
+    $body = marketActive();
+    $member = User::factory()->create();
+    $this->actingAs($member)->post('/hub/apps/1/launch', $body)->assertStatus(303);
+    $this->post('/hub/apps/1/launch', ['version' => 999])->assertForbidden();
+    $this->post('/hub/apps/999/launch', $body)->assertForbidden();
+    $this->delete('/hub/recent', ['confirm' => 'yes'])->assertRedirect();
+    $this->assertDatabaseCount('launch_events', 0);
+    $events = DB::table('identity_events')->whereIn('event', ['redirect.issued', 'launch.denied'])->orderBy('id')->get();
+    expect($events)->toHaveCount(3);
+    foreach ($events as $i => $event) {
+        expect(array_keys((array) $event))->toEqualCanonicalizing(['id', 'actor', 'target', 'event', 'outcome', 'occurred_at', 'solution_id', 'version_id']);
+        expect($event->actor)->toBe($member->id)->and($event->target)->toBe($member->id)->and($event->occurred_at)->not->toBeEmpty();
+        expect($event->event)->toBe($i ? 'launch.denied' : 'redirect.issued')->and($event->outcome)->toBe($i ? 'denied' : 'success');
+        expect($event->solution_id)->toBe($i === 2 ? null : 1)->and($event->version_id)->toBe($i ? null : $body['version']);
+    }
+    $this->get('/hub/audit')->assertNotFound();
+    $this->get('/hub/recent')->assertDontSee('Test Catalogue');
+});

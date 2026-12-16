@@ -44,6 +44,7 @@ $interleave = function ($paused, $other) use ($parallel) {
 checkDatabase($interleave($registry('approve', $second), ['fixture-change', ['app' => $id] + $second]) === ['accepted', 'denied'], 'Market changed proposal during approval denied');
 checkDatabase($parallel([$registry('approve', $first), $registry('approve', $first)]) === ['accepted', 'denied'] && DB::table('registry_actions')->where('action', 'approve')->count() === 1, 'Market concurrent independent approval once');
 checkDatabase($parallel([$registry('activate', $first)]) === ['accepted'], 'Market explicit activation');
+require __DIR__.'/reviewed-metadata.php';
 $launch = fn ($session) => $http("/hub/apps/$id/launch", ['version' => $first['version']], $session);
 $events = DB::table('launch_events')->where('user_id', $owner->id);
 checkDatabase($parallel([$launch($grant($owner)), $launch($grant($owner))]) === ['issued', 'issued'] && $events->count() === 2, 'Market concurrent redirects two committed events');
@@ -56,6 +57,8 @@ $browse = function ($url, $text) use ($owner, $http, $parallel, $grant) {
 checkDatabase($browse('/hub/apps?provider=value%3AFixture%20publisher&access=account', 'Open application'), 'Market verified metadata query');
 checkDatabase($browse('/hub/recent', 'Redirect issued'), 'Market grouped recent query');
 checkDatabase($interleave($launch($grant($owner)), $http('/hub/recent', ['confirm' => 'yes'], $grant($owner), 'DELETE')) === ['cleared', 'issued'] && $events->count() === 1, 'Market clear before launch preserves later event');
+$issued = DB::table('identity_events')->where(['actor' => $owner->id, 'target' => $owner->id, 'solution_id' => $id, 'version_id' => $first['version'], 'event' => 'redirect.issued', 'outcome' => 'success']);
+checkDatabase($issued->count() === 3 && $events->count() === 1, '05A restricted context survives concurrent clear');
 $session = $grant($owner);
 checkDatabase($interleave($launch($session), $http('/security/sessions/'.$session['identity_ref'], [], $grant($owner), 'DELETE')) === ['forbidden', 'revoked'] && $events->count() === 1, 'Market session revoked during launch');
 $target = $member();
@@ -72,3 +75,7 @@ try {
 
 checkDatabase($parallel([$save('saved', 'PUT')]) === ['changed'] && $browse('/hub/my-apps?category=Education&sort=az', 'Demo Suite'), 'Market saved category pagination');
 checkDatabase($browse('/hub/discover', 'Education'), 'Market discovery grouping under strict SQL');
+
+checkDatabase(DB::table('identity_events')->where(['actor' => $owner->id, 'solution_id' => $id, 'version_id' => $first['version'], 'event' => 'launch.denied', 'outcome' => 'denied'])->count() === 2, '05A unpublication and revoked review denials retain context');
+checkDatabase($issued->count() === 3 && ! DB::table('identity_events')->where('event', 'login')->whereNotNull('solution_id')->exists(), '05A independent audit snapshots and unrelated identity events');
+checkDatabase($browse('/hub/apps?provider=unknown&access=unknown', 'Demo Suite'), '05A revoked metadata falls back to unknown');

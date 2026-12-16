@@ -182,8 +182,39 @@ def run(engine, directory):
             else:
                 assert redirects==[303],redirects
             check('synthetic-receipt',(375,1440))
-            page.goto(origin+'/hub')
+            workspace=page.goto(origin+'/hub')
+            assert 'no-store' in workspace.headers['cache-control'] and 'private' in workspace.headers['cache-control']
+            assert workspace.headers['referrer-policy']=='no-referrer'
+            assert page.locator('.preview-groups.paired .preview').count()==2
+            assert page.locator('.activity').count()==1 and page.locator('.app-tile').count()==0
+            assert page.locator('.preview-groups [action$="/launch"]').count()==1
             check('workspace')
+            details=page.locator('.preview-groups a[href$="/atlas"]')
+            details.focus()
+            page.keyboard.press('Tab')
+            assert page.evaluate("document.activeElement.matches('.preview button') && getComputedStyle(document.activeElement).outlineStyle!='none'")
+            page.keyboard.press('Shift+Tab')
+            with page.expect_navigation():
+                page.keyboard.press('Enter')
+            assert page.url==origin+'/hub/apps/atlas'
+            click('#hub-nav a:text-is("All Applications")')
+            click('form[action$="/3/favourite"] button')
+            with sqlite3.connect(db) as connection:
+                connection.execute("UPDATE solutions SET name='Team Canvas for International Learning and Community Partnerships' WHERE id=3")
+            page.goto(origin+'/hub')
+            assert page.locator('.preview-groups .pin').count()==2
+            check('multiple-favourites')
+            click('#hub-nav a:text-is("My Applications")')
+            click('form[action$="/3/saved"] button')
+            with sqlite3.connect(db) as connection:
+                connection.execute("UPDATE destination_versions SET provider='Unreviewed Publisher' WHERE solution_id=2")
+            page.goto(origin+'/hub')
+            assert page.locator('.preview [action$="/launch"]').count()==0
+            check('unavailable')
+            page.goto(origin+'/hub/apps')
+            assert 'Unreviewed Publisher' not in page.content() and 'Atlas Learning Studio' not in page.content()
+            assert page.locator('[action$="/launch"]').count()==0
+            check('unknown-metadata')
             click('#hub-nav a:text-is("Recently Accessed")')
             check('recent')
             page.click('.history-clear summary')

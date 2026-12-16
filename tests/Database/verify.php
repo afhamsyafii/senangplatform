@@ -71,6 +71,12 @@ $rollback = function () {
 runMigration('migrate');
 $verify();
 $seed();
+// Rehearse an upgrade of a populated Phase 05 identity ledger on the guarded fixture.
+runMigration('migrate:rollback', ['--step' => 1]);
+DB::table('identity_events')->insert(['event' => 'login', 'outcome' => 'success', 'occurred_at' => now()]);
+$previous = (array) DB::table('identity_events')->sole();
+runMigration('migrate');
+checkDatabase((array) DB::table('identity_events')->sole() == $previous + ['solution_id' => null, 'version_id' => null], '05A existing audit preserved with nullable context');
 $rollback();
 runMigration('migrate');
 $verify();
