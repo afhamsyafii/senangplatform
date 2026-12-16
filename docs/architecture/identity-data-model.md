@@ -15,3 +15,5 @@ Migration 2026_04_01_000001_extend_identity retains the existing users primary k
 |identity_events|Independent numeric actor and indexed target, action, outcome and UTC timestamp. No cascading foreign keys to erase investigation history.|
 
 Application timestamps use UTC. Session activity displays Asia/Kuala_Lumpur. Pending and expired metadata may remain until review. No retention schedule, analytics stream, general role editor or future Hub tables.
+
+Phase 03A adds identity_attempts for transactional, keyed attempt counters. The primary key is a scoped HMAC, used counts accepted reservations, and expires_at is the fixed UTC epoch deadline. No FK to users is needed for guest origins and unknown accounts. The SQLite grant-list index and cleanup predicate are documented in [session management](../security/session-management.md). Identity and acceptance columns remain unchanged.

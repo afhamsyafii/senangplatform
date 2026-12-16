@@ -1,3 +1,79 @@
+# Phase 03A amendment from bf78c7e
+
+[Security closeout](phase-03a-closeout-report.md) and [verification](../testing/phase-03a-test-report.md). A added and M modified.
+
+- M `docs/implementation/files.md`
+- M `app/Http/Controllers/Auth/AuthenticatedSessionController.php`
+- M `app/Http/Controllers/Auth/EmailVerificationNotificationController.php`
+- M `app/Http/Controllers/Auth/NewPasswordController.php`
+- M `app/Http/Controllers/Auth/PasswordResetLinkController.php`
+- M `app/Http/Controllers/Auth/RegisteredUserController.php`
+- M `app/Http/Controllers/ProfileController.php`
+- A `app/Http/Middleware/IdentityBudget.php`
+- M `app/Http/Middleware/IdentitySession.php`
+- M `app/Http/Middleware/WebBoundary.php`
+- M `app/Identity/Administration.php`
+- A `app/Identity/Attempts.php`
+- M `app/Identity/Notice.php`
+- M `app/Identity/Sessions.php`
+- M `bootstrap/app.php`
+- M `composer.lock`
+- A `database/migrations/2026_04_01_000002_create_identity_attempts.php`
+- A `database/migrations/2026_04_01_000003_index_sqlite_grants.php`
+- M `docs/architecture/identity-architecture.md`
+- M `docs/architecture/identity-data-model.md`
+- M `docs/governance/identity-policy.md`
+- M `docs/implementation/phase-03-completion-report.md`
+- A `docs/implementation/phase-03a-closeout-report.md`
+- M `docs/implementation/requirements-traceability.md`
+- M `docs/operations/account-recovery.md`
+- M `docs/operations/identity-migration.md`
+- M `docs/operations/security-incident-response.md`
+- M `docs/security/authentication-threat-model.md`
+- M `docs/security/mfa-policy.md`
+- M `docs/security/session-management.md`
+- A `docs/testing/phase-03a-screenshots/acknowledgement-1440.png`
+- A `docs/testing/phase-03a-screenshots/acknowledgement-375.png`
+- A `docs/testing/phase-03a-screenshots/challenge-1440.png`
+- A `docs/testing/phase-03a-screenshots/challenge-375.png`
+- A `docs/testing/phase-03a-screenshots/email-confirmation-1440.png`
+- A `docs/testing/phase-03a-screenshots/email-confirmation-375.png`
+- A `docs/testing/phase-03a-screenshots/enrolled-1440.png`
+- A `docs/testing/phase-03a-screenshots/enrolled-375.png`
+- A `docs/testing/phase-03a-screenshots/forgot-1440.png`
+- A `docs/testing/phase-03a-screenshots/forgot-375.png`
+- A `docs/testing/phase-03a-screenshots/pending-1440.png`
+- A `docs/testing/phase-03a-screenshots/pending-375.png`
+- A `docs/testing/phase-03a-screenshots/registration-1440.png`
+- A `docs/testing/phase-03a-screenshots/registration-375.png`
+- A `docs/testing/phase-03a-screenshots/restricted-1440.png`
+- A `docs/testing/phase-03a-screenshots/restricted-375.png`
+- A `docs/testing/phase-03a-screenshots/sessions-1440.png`
+- A `docs/testing/phase-03a-screenshots/sessions-375.png`
+- A `docs/testing/phase-03a-screenshots/verification-1440.png`
+- A `docs/testing/phase-03a-screenshots/verification-375.png`
+- A `docs/testing/phase-03a-test-report.md`
+- M `phpstan.neon`
+- M `resources/views/auth/forgot-password.blade.php`
+- M `resources/views/auth/register.blade.php`
+- M `resources/views/auth/verify-email.blade.php`
+- M `resources/views/components/identity.blade.php`
+- M `resources/views/components/site/header.blade.php`
+- M `resources/views/profile/account.blade.php`
+- A `resources/views/profile/email.blade.php`
+- M `routes/auth.php`
+- M `routes/console.php`
+- M `routes/web.php`
+- M `tests/Browser/identity.py`
+- M `tests/Database/identity.php`
+- M `tests/Database/race.php`
+- A `tests/Database/transitions.php`
+- M `tests/Database/verify.php`
+- M `tests/Feature/Auth/RegistrationTest.php`
+- A `tests/Feature/IdentityCloseoutTest.php`
+- M `tests/Feature/IdentityTest.php`
+- M `tests/Feature/RemediationTest.php`
+
 # Phase 03 changes from a3d04c1
 
 A added, M modified, D removed. See [verification](../testing/phase-03-test-report.md).

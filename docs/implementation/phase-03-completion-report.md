@@ -24,9 +24,9 @@ Profile image safeguards remain. Password-confirmed address requests retain the 
 
 [Browser captures](../testing/phase-03-screenshots/) show the Phase 02 design applied to account forms. [Verification report](../testing/phase-03-test-report.md) records 119 Pest tests, 929 assertions, 231 database checks, 62 strict public HTTP checks, independent races, browser smoke runs and engineering gates.
 
-## O. Acceptance criteria
+## O. Acceptance criteria reassessed for Phase 03A
 
-PASS applies to the authorised development scope. See the draft PR for delivery evidence. Operational and legal gates remain closed.
+Each row was reassessed against [Phase 03A verification](../testing/phase-03a-test-report.md). Original implementation and CI figures above describe the earlier reviewed head. PASS applies to the authorised development scope. See the draft PR for delivery evidence. Operational and legal gates remain closed.
 
 |ID|Criterion|Status|Evidence|
 |---|---|---|---|
@@ -34,18 +34,18 @@ PASS applies to the authorised development scope. See the draft PR for delivery 
 |AC-03-02|SRS and governance preserved.|PASS|SHA-256 recheck in P|
 |AC-03-03|Identity policies and approval status documented.|PASS|ODR-002 and governance/identity-policy.md|
 |AC-03-04|Existing public functionality preserved.|PASS|Public browser suite, 62 strict HTTP checks|
-|AC-03-05|Identity schema justified and additive.|PASS|Single additive migration and identity-data-model.md|
+|AC-03-05|Identity schema justified and additive.|PASS|Original schema plus isolated budget storage and SQLite index|
 |AC-03-06|Existing account identities preserved.|PASS|Original-column snapshots on three engines|
 |AC-03-07|Email normalisation collision handling verified.|PASS|Collision fixture blocks before DDL on three engines|
 |AC-03-08|Legacy upgrade verified.|PASS|Archived populated upgrade and reapplication|
-|AC-03-09|Registration implemented.|PASS|RegistrationTest and synthetic browser journey|
+|AC-03-09|Registration implemented.|PASS|Neutral guest registration, synthetic mail and authenticated verification|
 |AC-03-10|Registration disabled by default.|PASS|RemediationTest GET and POST denial|
 |AC-03-11|Legal acceptance gate implemented.|PASS|IdentityTest missing gates, version and acknowledgement|
 |AC-03-12|Public privilege assignment prevented.|PASS|Explicit fields and member default, attempted role escalation|
 |AC-03-13|Email verification implemented.|PASS|EmailVerificationTest and signed browser link|
 |AC-03-14|Unverified membership restricted.|PASS|Unverified security redirect in IdentityTest|
 |AC-03-15|Secure login verified.|PASS|AuthenticationTest and verified browser login|
-|AC-03-16|Authentication throttling verified.|PASS|Canonical limiter and separate IP throttles|
+|AC-03-16|Authentication throttling verified.|PASS|Atomic reservations on three engines with account and origin limits|
 |AC-03-17|Generic failure handling verified.|PASS|AuthenticationTest, suspended credentials and generic recovery|
 |AC-03-18|Session regeneration verified.|PASS|Rotated ID and recaller absence in IdentityTest|
 |AC-03-19|Safe intended destinations verified.|PASS|External intended target ignored, allowlisted internal routes|
@@ -59,7 +59,7 @@ PASS applies to the authorised development scope. See the draft PR for delivery 
 |AC-03-27|Mandatory staff MFA verified.|PASS|Staff missing factor denied and disable forbidden|
 |AC-03-28|MFA bypass prevention verified.|PASS|Direct profile and stale pending proof denial|
 |AC-03-29|Personal profile preserved.|PASS|ProfileTest and RemediationTest image safeguards|
-|AC-03-30|Pending email change verified.|PASS|Ownership, signed replacement, competition and replay tests|
+|AC-03-30|Pending email change verified.|PASS|Signed preview, CSRF and password POST, competition and replay tests|
 |AC-03-31|Account security interface implemented.|PASS|Security screen and browser captures|
 |AC-03-32|Own-session listing verified.|PASS|Foreign UUID absent from rendered sessions|
 |AC-03-33|Individual session revocation verified.|PASS|Second browser loses access and foreign reference denied|
@@ -74,15 +74,15 @@ PASS applies to the authorised development scope. See the draft PR for delivery 
 |AC-03-42|Account suspension and revocation verified.|PASS|Suspension eligibility and grant revocation tests|
 |AC-03-43|Reactivation does not restore revoked sessions.|PASS|Old reference absent after reactivation|
 |AC-03-44|Account deletion request workflow implemented.|PASS|Request, pending restriction, duplicate denial and cancellation|
-|AC-03-45|Sensitive audit logging verified.|PASS|Redaction assertions and independent audit persistence|
+|AC-03-45|Sensitive audit logging verified.|PASS|Target correlation, log redaction and audit persistence|
 |AC-03-46|Authentication UI consistent with Phase 02.|PASS|Shared site header, Figtree and responsive colour tokens|
 |AC-03-47|Responsive browser checks completed.|PASS|Three engines at all five widths|
 |AC-03-48|Accessibility smoke checks completed.|PASS|Chromium axe and keyboard smoke, manual review open|
-|AC-03-49|SQLite identity verification completed.|PASS|SQLite 77 checks|
-|AC-03-50|MySQL identity verification completed.|PASS|MySQL 77 checks|
-|AC-03-51|MariaDB identity verification completed.|PASS|MariaDB 77 checks|
+|AC-03-49|SQLite identity verification completed.|PASS|SQLite 90 checks|
+|AC-03-50|MySQL identity verification completed.|PASS|MySQL 90 checks|
+|AC-03-51|MariaDB identity verification completed.|PASS|MariaDB 90 checks|
 |AC-03-52|Existing public strict-engine checks retained.|PASS|31 kernel checks per strict engine|
-|AC-03-53|Full applicable regression suite passes.|PASS|119 tests with 929 assertions and browser regressions|
+|AC-03-53|Full applicable regression suite passes.|PASS|129 tests with 1,063 assertions and browser regressions|
 |AC-03-54|Dependency audits and engineering checks reviewed.|PASS|Local validation, builds, static checks and both audits|
 |AC-03-55|Security and privacy limitations documented.|PASS|Threat model and operations runbooks|
 |AC-03-56|SRS traceability updated.|PASS|All 73 IDs retained in requirements-traceability.md|

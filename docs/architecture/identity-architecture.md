@@ -4,17 +4,18 @@ Laravel's web guard supplies the single local identity. The public catalogue sta
 
 ## Route and permission matrix
 
-Every write uses web CSRF protection. The two signed GET confirmations require the authenticated owner and a valid expiring signature. Routes use separate throttle buckets. All signed-in routes require IdentitySession, including legacy administration.
+Every write uses web CSRF protection. Signed GET verification proves control of the current mailbox and remains idempotent. The replacement address requires a separate POST with explicit form CSRF, password and the same expiring signed URL. Routes use separate throttle buckets. All signed-in routes require IdentitySession, including legacy administration.
 
 |Method and path|Minimum assurance and effect|
 |---|---|
-|GET/POST /register|Guest, synthetic gates. Validate version and acknowledgement. Create ordinary unverified member with acceptance in one transaction.|
+|GET/POST /register|Guest, synthetic gates. Validate version and acknowledgement. Atomically create an unverified member with initial acceptance. Both new and duplicate submissions remain guests and redirect to login.|
 |GET/POST /login|Guest. POST checks canonical address, password and eligibility. Optional challenge before guard login.|
 |GET/POST /challenge|Guest with five-minute password proof and matching account version. TOTP or unused recovery code.|
 |GET/POST /forgot-password, GET /reset-password/{token}, POST /reset-password|Guest. In-memory delivery only. Successful reset grants no session.|
-|GET /dashboard, GET /profile|Account holder. Dashboard redirects to profile. Pending deletion permits only profile status, cancellation and sign out.|
+|GET /dashboard, GET /profile|Account holder. Dashboard redirects to profile. Pending deletion permits only profile status, confirmation, cancellation and sign out.|
 |PATCH /profile|Owner. Accept name and validated image. Current password required for email change.|
-|GET /profile/email/{id}/{token}|Owner and signed one-time pending-address proof. Rotate sessions and notify previous address.|
+|GET /profile/email/{id}/{token}|Authenticated owner with current assurance, signed proof and matching pending digest. Preview only, no consumption.|
+|POST /profile/email/{id}/{token}|Owner with current grant and MFA if enrolled. Require form CSRF and a fresh password. Lock account, recheck signature, digest and uniqueness, consume proof, rotate sessions, clear resets and notify old address.|
 |GET /verify-email, POST /email/verification-notification, GET /verify-email/{id}/{hash}|Account notice, throttled resend and signed confirmation.|
 |GET/POST /confirm-password, PUT /password|Owner. Password proof with current account state.|
 |GET /security|Verified owner only. List active grants.|
@@ -27,3 +28,9 @@ Every write uses web CSRF protection. The two signed GET confirmations require t
 |identity:manage|Private development terminal, no HTTP endpoint. See operator matrix.|
 
 No external login, provider credentials, social identity, application launch or Hub implementation. Preserving the existing dashboard redirect keeps old links useful.
+
+## Phase 03A assurance review
+
+All protected groups in routes/web.php and routes/auth.php require auth followed by IdentitySession. It checks eligibility, suspension, ownership, version, MFA, idle deadline and pending deletion. The verified group gates member security functions. Any future protected member route needs those three guards plus exact resource authorisation and recent confirmation for sensitive work. The dashboard remains a profile redirect. No future routes are activated.
+
+The [attempt matrix](../security/authentication-threat-model.md) covers authentication and costly operations. Session revocation uses fresh confirmation and an owner-scoped UUID predicate. Sign out is current-device only. Safe continuation accepts only exact generated account destinations. Credential, code, form token and reset token fields are excluded from old input. Sensitive responses and errors receive no-store, no-referrer, self-only scripts and anti-framing headers. Signed URLs still require access-log filtering. Signed links use the configured trusted origin. Keep debug off outside isolated tests.
