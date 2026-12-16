@@ -83,7 +83,14 @@ if ($action === 'http') {
         exit(5);
     }
     $result = $status === 302 ? parse_url($response->headers->get('Location'), PHP_URL_PATH) : (string) $status;
+    if (isset($data['expect'])) {
+        [$code,$present,$absent] = $data['expect'];
+        $html = $response->getContent();
+        echo $status === $code && str_contains($html, $present) && ! str_contains($html, $absent) ? 'checked' : 'failed-'.$status;
+        exit;
+    }
     echo match ($result) {
+        '/hub' => 'hub','/hub/settings/preferences' => 'saved',
         '/dashboard' => 'signed','/profile' => 'changed','/security' => 'revoked','/login' => 'guest','/',null => 'invalid','403' => 'forbidden','409' => 'conflict',default => 'unexpected-'.$status
     };
     if (isset($data['resume'])) {

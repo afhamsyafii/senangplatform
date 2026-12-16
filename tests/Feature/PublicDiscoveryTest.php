@@ -14,10 +14,11 @@ beforeEach(function () {
 });
 
 it('publishes the guest journey and no launch, signup or tracking', function () {
-    $this->get('/')->assertOk()->assertSee('Demo Suite')->assertSee('Coming in a future release.')
+    $this->get('/')->assertOk()->assertSee('Demo Suite')->assertSee('In this development workspace')
         ->assertSee('/platforms/demo')->assertDontSee('Hidden product')->assertDontSee('/register')
         ->assertDontSee('unapproved.invalid')->assertDontSee('analytics');
-    foreach (['/launch/demo', '/hub', '/sso', '/register', '/privacy', '/terms', '/platforms/unknown'] as $url) {
+    $this->get('/hub')->assertRedirect('/login');
+    foreach (['/launch/demo', '/sso', '/register', '/privacy', '/terms', '/platforms/unknown'] as $url) {
         $this->get($url)->assertNotFound();
     }
     $this->get('/contact')->assertStatus(301)->assertRedirect(route('contact'));
@@ -130,7 +131,7 @@ it('previews up to eight published platforms in stable id order', function (int 
         Solutions::create(['name' => 'Published '.$n, 'category' => 'Sample', 'slug' => 'public-'.$n]);
     }
     $response = $this->get('/')->assertOk()->assertSee('View all platforms')->assertDontSee('Hidden product')
-        ->assertSee('Coming in a future release — Concept preview.')->assertDontSee('href="/hub"', false);
+        ->assertSee('Workspace preview for verified members')->assertDontSee('href="/hub"', false);
     preg_match_all('~/platforms/public-(\d+)"~', $response->getContent(), $matches);
     expect(array_map('intval', $matches[1]))->toBe($total ? range(1, min(8, $total)) : []);
     if ($total > 8) {

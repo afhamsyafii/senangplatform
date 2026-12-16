@@ -4,6 +4,7 @@ use App\Identity\Factors;
 use App\Identity\Role;
 use App\Identity\Sessions;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
@@ -104,3 +105,46 @@ $attempt = $operator($actor, $target, 'suspend');
 $attempt[1]['password'] = Str::random(32);
 $outcomes = $parallel(array_fill(0, 7, $attempt));
 checkDatabase($outcomes === array_fill(0, 7, 'denied') && $denials($target, 'operator.denied') === 5 && $denials($target, 'operator.limit') === 2 && ! $target->refresh()->suspended_at, 'operator limit 5 submitted 7 reserved 5 refused 2 no suspension');
+
+// Hub requests use the same independently booted kernel and disposable sessions.
+$owner = $member();
+$peer = $member();
+$input = ['purpose' => 'personal', 'interests' => ['commerce', 'commerce']];
+$otherInput = ['purpose' => 'learning', 'interests' => ['training']];
+$results = $parallel([$http('/hub/onboarding', $input, $grant($owner)), $http('/hub/onboarding', $otherInput, $grant($owner))]);
+$prefs = DB::table('member_preferences')->where('user_id', $owner->id);
+$row = $prefs->sole();
+checkDatabase($results === ['hub', 'hub'] && in_array([$row->purpose, json_decode($row->interests, true)], [['personal', ['commerce']], ['learning', ['training']]], true), 'Hub concurrent first saves produce one coherent record');
+foreach ([$owner->id, 99999999] as $id) {
+    try {
+        DB::table('member_preferences')->insert(['user_id' => $id]);
+        throw new RuntimeException('Preference constraint missing');
+    } catch (QueryException $error) {
+        checkDatabase((string) $error->getCode() === '23000', $id === $owner->id ? 'Hub unique owner' : 'Hub missing parent rejected');
+    }
+}
+$patch = fn ($body, $grantData) => $http('/hub/settings/preferences', $body, $grantData, 'PATCH');
+$results = $parallel([$patch(['user_id' => $owner->id] + $input, $grant($peer)), $patch(['interests' => ['invalid']], $grant($peer))]);
+checkDatabase($results === ['invalid', 'invalid'] && ! DB::table('member_preferences')->where('user_id', $peer->id)->exists() && DB::table('member_preferences')->count() === 1, 'Hub rejects foreign IDs and unknown interests');
+$session = $grant($peer);
+$first = $patch($input, $session);
+$first[1]['pause'] = true;
+$second = $http('/security/sessions/'.$session['identity_ref'], [], $grant($peer), 'DELETE');
+$second[1]['resume'] = true;
+checkDatabase($parallel([$first, $second]) === ['forbidden', 'revoked'] && DB::table('member_preferences')->count() === 1, 'Hub rechecks revocation during preference save');
+checkDatabase($parallel([$patch($input, $grant($peer))]) === ['saved'] && json_decode(DB::table('member_preferences')->where('user_id', $peer->id)->value('interests'), true) === ['commerce'] && DB::table('member_preferences')->where('user_id', $owner->id)->sole() == $row, 'Hub deduplicates interests and isolates owners');
+DB::table('solutions')->insert([
+    ['name' => 'Hidden Fixture', 'slug' => 'unlisted', 'category' => 'Education', 'overview' => '100%_\\', 'status' => 'inactive'],
+    ['name' => 'Literal Fixture', 'slug' => 'literal', 'category' => 'Education', 'overview' => '100%_\\', 'status' => 'active'],
+]);
+foreach ([
+    ['/hub/apps?sort=az', 200, 'Demo Suite', 'Hidden Fixture'],
+    ['/hub/apps?category=Education&q=100%25%5F%5C', 200, 'Literal Fixture', 'Demo Suite'],
+    ['/hub/apps?q=description', 200, 'Demo Suite', 'Literal Fixture'],
+    ['/hub/apps/unlisted', 404, '', 'Hidden Fixture'],
+    ['/hub/apps/demo', 200, 'Reporting', 'unapproved.invalid'],
+] as [$path,$code,$contains,$excludes]) {
+    $job = $http($path, [], $grant($owner), 'GET');
+    $job[1]['expect'] = [$code, $contains, $excludes];
+    checkDatabase($parallel([$job]) === ['checked'],'Hub HTTP '.$path);
+}

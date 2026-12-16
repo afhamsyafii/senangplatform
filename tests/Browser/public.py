@@ -119,7 +119,7 @@ def run(engine, directory):
                 assert page.locator('footer a[href="/page/about"]').is_visible()
                 assert page.locator('footer a[href="/page/about"]').inner_text()=='About — Company'
                 assert page.locator('footer a').evaluate_all('links=>new Set(links.map(a=>a.href)).size===links.length')
-                assert page.locator('#hub figcaption').inner_text()=='Coming in a future release — Concept preview.'
+                assert page.locator('#hub figcaption').inner_text()=='Workspace preview for verified members'
                 assert page.locator('#hub a, #hub button').count()==0
                 assert page.locator('.hero .btn').first.evaluate("el=>getComputedStyle(el).transitionDuration")=='0s'
                 if engine=='chromium' and w in (375,1440):
