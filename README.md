@@ -1,6 +1,10 @@
 # Senang Platform 2.0
 
-## Phase 05 development review
+## Phase 06 development review
+
+Verified members can visit /hub/recommendations for suggestions, dismissals, restoration and personalisation controls. The [engine](docs/architecture/recommendation-engine.md) uses explicit interests and industry with approved featured fallback. A fresh database has no product mappings. Use the [synthetic verification guide](docs/testing/phase-06-test-report.md), [private procedure](docs/operations/recommendation-rule-management.md) and [closeout report](docs/implementation/phase-06-completion-report.md). No real product mapping, launch or deployment is authorised.
+
+## Historical Phase 05 development review
 
 Verified members can browse /hub/apps, build /hub/my-apps, mark /hub/favourites and clear /hub/recent. Saving does not confer access. Managed redirects are restricted to isolated synthetic tests. No production or real provider activation. See the [review report](docs/implementation/phase-05-completion-report.md), [registry](docs/architecture/application-registry.md), [approval procedure](docs/security/destination-approval.md), [launcher](docs/architecture/application-launcher.md) and [test instructions](docs/testing/phase-05-test-report.md).
 

@@ -3,6 +3,7 @@
 use App\Identity\Administration;
 use App\Identity\Role;
 use App\Identity\Sessions;
+use App\Services\RecommendationGovernance;
 use App\Services\Registry;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -81,3 +82,27 @@ Artisan::command('registry:manage {action} {actor} {solution}', function () {
 
     return 0;
 });
+
+Artisan::command('recommendations:manage {action} {actor}', function () {
+    if (! app()->environment('local', 'testing') || ! $this->input->isInteractive() || ! stream_isatty(STDIN) || ! preg_match('/^[1-9][0-9]{0,17}$/D', $this->argument('actor'))) {
+        return 1;
+    }
+    $action = $this->argument('action');
+    try {
+        $data = $action === 'inspect' ? [] : json_decode((string) $this->ask('Operation JSON (no secrets)'), true, 8, JSON_THROW_ON_ERROR);
+    } catch (JsonException) {
+        return 1;
+    }
+    if (! is_array($data)) {
+        return 1;
+    }
+    $result = RecommendationGovernance::manage((int) $this->argument('actor'), (string) $this->secret('Actor password', false), (string) $this->secret('Fresh authenticator code', false), $action, $data);
+    if ($result === null) {
+        $this->error('Recommendation operation denied.');
+
+        return 1;
+    }
+    $this->output->writeln(json_encode($result, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_HEX_TAG), OutputInterface::OUTPUT_RAW);
+
+    return 0;
+})->purpose('Manage development recommendation rules and synthetic mappings');

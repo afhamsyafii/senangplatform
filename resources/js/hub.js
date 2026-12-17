@@ -59,3 +59,11 @@ if (clear) {
         clear.form.querySelector('select').focus();
     });
 }
+
+if (document.querySelector('#hub-nav [aria-current][href$="/recommendations"]')) {
+    const feedback = document.querySelector('main [role="status"]');
+    if (feedback) {
+        feedback.tabIndex = -1;
+        feedback.focus();
+    }
+}

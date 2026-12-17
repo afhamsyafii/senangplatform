@@ -14,6 +14,9 @@ enum Role: string
     public function permits(string $permission): bool
     {
         return match ($permission) {
+            'recommendations.map', 'recommendations.propose' => in_array($this, [self::Applications, self::Super], true),
+            'recommendations.activate' => in_array($this, [self::Security, self::Super], true),
+            'recommendations.inspect' => in_array($this, [self::Applications, self::Security, self::Super], true),
             'registry.propose' => in_array($this, [self::Applications, self::Super], true),
             'registry.review' => in_array($this, [self::Security, self::Super], true),
             'registry.inspect' => in_array($this, [self::Applications, self::Security, self::Super], true),

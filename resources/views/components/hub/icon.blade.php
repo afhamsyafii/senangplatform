@@ -6,6 +6,7 @@
         'hub.favourites'=>'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
         'hub.recent'=>'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 3',
         'hub.apps'=>'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+        'hub.recommendations'=>'M10 3l2.5 6.5L19 12l-6.5 2.5L10 21l-2.5-6.5L1 12l6.5-2.5ZM19 2v6m-3-3h6',
         'hub.discover'=>'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 8l-3 5-5 3 3-5Z',
         'profile.edit'=>'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2q0-5 8-5t8 5v2',
         'hub.preferences'=>'M2 7h4m6 0h10M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 17h10m6 0h4M12 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0',

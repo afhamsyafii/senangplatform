@@ -15,6 +15,7 @@
             <span class="pin"><x-hub.icon name="hub.favourites"/><span class="sr-only">{{ __('Favourite') }}</span></span>
         @endif
     </div>
+    @if($product->reasons)<p class="suggestion-reason">{{ $product->reasons[0] }}</p>@endif
     <div class="preview-actions">
         @unless($product->can_launch && !$recent)
             <span class="availability">{{ __($product->access_label) }}</span>

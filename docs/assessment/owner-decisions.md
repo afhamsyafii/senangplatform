@@ -1,3 +1,7 @@
+# Current owner decisions for Phase 06
+
+[SP2-ODR-004](../governance/decisions/SP2-ODR-004.md) accepts Phase 05 and 05A at 0ef0fbb, confirms PR #5 merge 2e78fde and authorises deterministic recommendations for development. [SP2-ODR-003](../governance/decisions/SP2-ODR-003.md) governs marketplace and launcher decisions. Real mappings and featured status require separate authority. Earlier decisions follow.
+
 # Phase 03 owner register
 
 [SP2-ODR-002](../governance/decisions/SP2-ODR-002.md) records acceptance of Phase 02 and 02A at a3d04c1a590585f9d795bd84fafc4d786b542d0d and authorises central identity development. The [policy](../governance/identity-policy.md) distinguishes approved settings from implementation choices. Independent review, acceptance, legal versions, retention, live mail and hosting remain open. No production activation.

@@ -150,3 +150,4 @@ foreach ([
 }
 
 require __DIR__.'/marketplace.php';
+require __DIR__.'/recommendations.php';

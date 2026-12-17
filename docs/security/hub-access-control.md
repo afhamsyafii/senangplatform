@@ -37,3 +37,17 @@ WebBoundary adds private no-store, no-referrer, CSP and noindex on Hub responses
 Overview previews reuse the full cards' protected POST form. Favourite saves appear once across the two collection previews. Recent rows show latest redirect time and current eligibility. Hidden products remain excluded. A saved relationship grants no launch privilege.
 
 Member history reads only scoped launch_events. No Hub, public, export or legacy administration route reads restricted launch decisions. Clearing removes the caller's personal history while identity_events and registry_actions survive. Internal application, version and member IDs can reveal associations. Future operational access requires explicit authorisation, purpose limits and retention review. No scheduled erasure or second member feed is enabled.
+
+## Recommendation member routes
+
+All routes below use auth, IdentitySession and verified. The canonical GET is permitted after login. Library actions accept only the fixed internal hub.recommendations return name in addition to their existing list. No return URL is accepted. Private responses retain no-store, noindex and the Hub CSP.
+
+|Method and path|Scope|
+|---|---|
+|GET /hub/recommendations|Current member suggestions, personalisation control and paginated dismissals|
+|PUT /hub/recommendations/{application}/dismissed|Own visible eligible suggestion. Duplicate is a no-op.|
+|DELETE /hub/recommendations/{application}/dismissed|Restore own numeric reference including unpublished records|
+|DELETE /hub/recommendations/dismissed|Clear only own dismissal set|
+|PUT /hub/settings/recommendations|Set personalisation to the submitted 0 or 1 without changing preferences|
+
+All writes require CSRF, a shared 30-operation account budget per window and a fresh locked session check. Query parameters and extra fields are refused. Identity comes from the grant. No member route changes taxonomy or weights. See [privacy](recommendation-privacy.md).
