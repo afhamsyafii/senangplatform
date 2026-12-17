@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use PragmaRX\Google2FA\Google2FA;
 
 it('protects every workspace entry point from guests and unverified users', function () {
-    $paths = ['/hub', '/hub/apps', '/hub/apps/demo', '/hub/settings', '/hub/settings/preferences', '/hub/discover', '/hub/onboarding'];
+    $paths = ['/hub', '/hub/recommendations', '/hub/apps', '/hub/apps/demo', '/hub/settings', '/hub/settings/preferences', '/hub/discover', '/hub/onboarding'];
     foreach ($paths as $path) {
         $this->get($path)->assertRedirect('/login');
     }
@@ -79,7 +79,7 @@ it('isolates private member content and leaves later modules unavailable', funct
     $this->get('/hub')->assertOk()->assertSee('<b>Aina</b>')->assertDontSee('<b>Aina</b>', false)
         ->assertHeader('X-Robots-Tag', 'noindex, nofollow')->assertHeader('Referrer-Policy', 'no-referrer')
         ->assertHeader('Content-Security-Policy')->assertHeader('Cache-Control', 'no-store, private')
-        ->assertSee('No published applications')->assertSee('planned for future releases');
+        ->assertSee('No published applications')->assertSee('Manage recommendations');
     $this->get('/hub/settings')->assertSee(route('security'))->assertSee(route('profile.edit'));
     $this->get('/admin/dashboard')->assertForbidden();
     foreach (['/hub/saved', '/hub/apps/demo/launch', '/hub/sso', '/hub/history'] as $path) {

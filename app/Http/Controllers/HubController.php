@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\Marketplace;
 use App\Services\MemberPreferences;
 use App\Services\PublicCatalogue;
+use App\Services\Recommendations;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,14 +16,15 @@ final class HubController
     {
         $member = $request->user();
         $preferences = MemberPreferences::read($member);
+        $suggestions = Recommendations::forMember($member, 3);
         $list = Marketplace::catalogue($member);
         $favourites = (clone $list)->where('saved.favourite', true)->orderBy('solutions.id')->limit(3)->get();
         $saved = (clone $list)->where('saved.favourite', false)->orderBy('solutions.id')->limit(3)->get();
         $recent = Marketplace::recent($member)->limit(3)->get();
-        $products = $list->whereNull('saved.saved_at')->whereNotIn('solutions.id', $recent->pluck('id'))->orderBy('solutions.id')->limit(3)->get();
+        $products = $list->whereNull('saved.saved_at')->whereNotIn('solutions.id', $recent->pluck('id')->merge($suggestions['items']->pluck('id')))->orderBy('solutions.id')->limit(3)->get();
         Marketplace::prepare([...$products, ...$saved, ...$recent, ...$favourites]);
 
-        return view('hub.overview', compact('preferences', 'products', 'favourites', 'saved', 'recent'));
+        return view('hub.overview', compact('suggestions', 'preferences', 'products', 'favourites', 'saved', 'recent'));
     }
 
     public function discover(): View

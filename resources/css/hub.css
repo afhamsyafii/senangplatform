@@ -159,3 +159,16 @@
     .preview-groups.paired {gap:0}
     .preview-actions {gap:6px 12px}
 }
+
+.hub .suggestion-reason {background:#eaf6ff;border-radius:10px;padding:10px 13px;margin:0;color:#144d78;font-size:.97rem;line-height:1.5}
+.suggestions .preview:only-child .suggestion-reason {flex:1}
+.suggestion-settings,.dismissal-list li {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.suggestion-settings {margin-top:24px}
+.suggestion-settings > div {flex:1 1 380px}
+.suggestion-settings p {margin:6px 0;color:#405571}
+.suggestion-link {margin-top:28px;color:#405571}
+.dismissal-list li+li {border-top:1px solid var(--line)}
+.hub :is(.suggestion-settings,.dismissal-list,.hub-heading) button,.hub .dismiss-action {min-height:44px;color:#164eb6;font-weight:600}
+.hub .suggestion-settings button {padding:8px 15px;border:1px solid #acc3e7;border-radius:10px}
+.hub .dismiss-action {color:#405571}
+.hub :is(.suggestion-settings,.dismissal-list,.hub-heading) button:hover,.hub .dismiss-action:hover {text-decoration:underline}

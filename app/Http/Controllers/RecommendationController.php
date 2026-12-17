@@ -43,6 +43,6 @@ final class RecommendationController
             abort(503);
         }
 
-        return to_route('hub.recommendations')->with('status',$message);
+        return to_route('hub.recommendations')->with('status', $message);
     }
 }

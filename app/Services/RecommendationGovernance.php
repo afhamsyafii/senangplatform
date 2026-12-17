@@ -34,7 +34,9 @@ final class RecommendationGovernance
         }
 
         return DB::transaction(function () use ($id, $password, $code, $action, $data) {
-            $actor = User::query()->lockForUpdate()->find($id);
+            $users = User::query();
+            $users->lockForUpdate();
+            $actor = $users->find($id);
             $result = null;
             $permission = $action === 'retire' ? 'map' : $action;
             if ($actor && $actor->eligible() && $actor->role->permits('recommendations.'.$permission) && $actor->matches($password) && Factors::consume($actor, $code)) {

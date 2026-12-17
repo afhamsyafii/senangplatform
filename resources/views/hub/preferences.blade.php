@@ -30,6 +30,7 @@
             <small>Last updated {{ \Carbon\Carbon::parse($preferences['updated_at'],'UTC')->timezone('Asia/Kuala_Lumpur')->format('j M Y, H:i') }} MYT</small>
         @endif
     </form>
+    <p class="suggestion-link">{{ __('Recommendations can use your interests and industry.') }} <a href="{{ route('hub.recommendations') }}">{{ __('Manage recommendations') }} →</a></p>
     @if($onboarding)
         <form class="compact" action="{{ route('hub.skip') }}" method="post">@csrf<button>Skip for now</button></form>
     @endif

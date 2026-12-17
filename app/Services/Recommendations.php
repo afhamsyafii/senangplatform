@@ -24,7 +24,7 @@ final class Recommendations
                 $products = Marketplace::catalogue($member)->whereKey(array_column($ranked, 'id'))->get()->keyBy('id');
                 foreach ($ranked as $candidate) {
                     if ($product = $products->get($candidate['id'])) {
-                        $product->reasons = $candidate['reasons'];
+                        $product->setAttribute('reasons', $candidate['reasons']);
                         $items->push($product);
                     }
                 }
@@ -47,7 +47,7 @@ final class Recommendations
             ->select('solutions.id', 'solutions.name', 'solutions.slug', 'm.slug as mapped_slug', 'm.interests', 'm.industries', 'm.featured', 'm.display_order');
         $best = [];
         $personal = false;
-        foreach ($query->lazyById(100, 'solutions.id', 'id') as $app) {
+        foreach ($query->toBase()->lazyById(100, 'solutions.id', 'id') as $app) {
             if ($app->slug !== $app->mapped_slug || ! in_array($app->featured, [0, 1], true) || $app->display_order < 0 || $app->display_order > 1000000) {
                 continue;
             }
@@ -96,6 +96,6 @@ final class Recommendations
             $reasons[] = __('Featured application.');
         }
 
-        return $score ? compact('score','reasons','matched') : null;
+        return $score ? compact('score', 'reasons', 'matched') : null;
     }
 }

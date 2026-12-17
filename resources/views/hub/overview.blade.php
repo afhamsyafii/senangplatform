@@ -55,12 +55,23 @@
             </div>
         </section>
     @endif
-    {{-- Reserve this position for a future, separately authorised recommendation section. --}}
+    @if($suggestions['items']->isNotEmpty())
+        <section class="overview-collection suggestions">
+            <div class="row hub-heading">
+                <h2>{{ $suggestions['matched'] ? __('Recommended for you') : __('Featured applications') }}</h2>
+                <a href="{{ route('hub.recommendations') }}" aria-label="{{ __('View all recommendations') }}">{{ __('View all') }} →</a>
+            </div>
+            <div class="preview-grid">
+                @foreach($suggestions['items'] as $product)<x-hub.preview :product="$product"/>@endforeach
+            </div>
+        </section>
+    @else
+        <p class="suggestion-link">{{ __('No suggestions right now.') }} <a href="{{ route('hub.recommendations') }}">{{ __('Manage recommendations') }} →</a></p>
+    @endif
     <section class="surface safety">
         <div class="tile-heading"><x-hub.icon name="shield"/><div><h2>Account security</h2>Keep your account safe and secure.</div></div>
         <strong><span aria-hidden="true">✓</span> Email verified</strong>
         <div class="flex items-center gap-2"><x-hub.icon name="security"/> Two-step sign in <b>{{ auth()->user()->totp_secret?'On':'Off' }}</b></div>
         <a href="{{ route('security') }}">Manage security →</a>
     </section>
-    <p class="future">Personalised recommendations are planned for future releases.</p>
 </x-hub.layout>
