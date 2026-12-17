@@ -6,6 +6,8 @@ use App\Identity\Factors;
 use App\Identity\Role;
 use App\Identity\Sessions;
 use App\Models\User;
+use App\Services\RecommendationGovernance;
+use App\Services\Recommendations;
 use App\Services\Registry;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Http\Kernel;
@@ -76,6 +78,10 @@ if (! is_file("$root/go")) {
 if (isset($data['resume'])) {
     $wait('paused');
 }
+// SQLite IMMEDIATE serialises writers behind a running read transaction.
+if (isset($data['duringRead']) && $db->getDriverName() === 'sqlite') {
+    touch("$root/resume");
+}
 if ($action === 'http') {
     $req = Request::create($data['url'], $data['method'] ?? 'POST', $data['body'] ?? [], $cookies, [], ['REMOTE_ADDR' => '127.0.0.'.(1 + (int) $argv[1])]);
     $response = $kernel->handle($req);
@@ -96,13 +102,29 @@ if ($action === 'http') {
     }
     echo match ($result) {
         'issued' => 'issued','/hub/apps' => 'changed','/hub/recent' => 'cleared',
-        '/hub' => 'hub','/hub/settings/preferences' => 'saved',
+        '/hub/recommendations' => 'controlled','/hub' => 'hub','/hub/settings/preferences' => 'saved',
         '/dashboard' => 'signed','/profile' => 'changed','/security' => 'revoked','/login' => 'guest','/',null => 'invalid','403' => 'forbidden','409' => 'conflict',default => 'unexpected-'.$status
     };
     if (isset($data['resume'])) {
         touch("$root/resume");
     }
     exit;
+} elseif ($action === 'rank') {
+    // Pause evaluation once the read snapshot has acquired its rule.
+    DB::listen(function ($query) use ($root, $wait) {
+        if (str_contains($query->sql, 'recommendation_state')) {
+            touch("$root/paused");
+            $wait('resume');
+        }
+    });
+    $result = Recommendations::forMember(User::findOrFail($data['member']));
+    echo $result['matched'] && $result['items']->contains('id', $data['solution']) ? 'snapshot' : 'inconsistent';
+    exit;
+} elseif ($action === 'govern') {
+    $ok = RecommendationGovernance::manage($data['id'], 'password', $data['code'], $data['operation'], $data['input']) !== null;
+    if (isset($data['resume'])) {
+        touch("$root/resume");
+    }
 } elseif ($action === 'registry') {
     $ok = Registry::manage($data['id'], 'password', $data['code'], $data['action'], $data['app'], $data['proposal']) !== null;
     if (isset($data['resume'])) {

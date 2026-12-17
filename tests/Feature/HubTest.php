@@ -68,7 +68,7 @@ it('uses canonical protected login destinations only', function (string $path, s
     $this->get('/dashboard')->assertRedirect('/hub');
     $this->get('/hub')->assertOk()->assertSee($user->name);
 })->with([
-    ['', '/dashboard'], ['/hub/apps/demo', '/hub/apps/demo'], ['/hub/apps/absent', '/dashboard'],
+    ['', '/dashboard'], ['/hub/recommendations', '/hub/recommendations'], ['/hub/apps/demo', '/hub/apps/demo'], ['/hub/apps/absent', '/dashboard'],
     ['/hub/settings/preferences', '/hub/settings/preferences'], ['//other.invalid/hub', '/dashboard'],
     ['https://other.invalid/hub', '/dashboard'], ['/hub/apps/demo?next=bad', '/dashboard'], ['/hub/apps/%2F', '/dashboard'],
 ]);

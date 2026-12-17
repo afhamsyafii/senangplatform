@@ -118,6 +118,13 @@ def run(engine, directory):
                     if(!$data)exit(1);
                 }
             """],env=env,check=True)
+            with sqlite3.connect(db) as connection:
+                connection.executemany("""INSERT INTO recommendation_mappings
+                    (solution_id,slug,interests,industries,featured,display_order,retired,actor,created_at)
+                    VALUES(?,?,?,?,?,0,0,2,CURRENT_TIMESTAMP)""",[
+                    (2,'atlas','["training"]','["education"]',1),
+                    (3,'team','["training"]','[]',0),
+                    (4,'books','[]','["education"]',0)])
             page.reload()
             page.keyboard.press('Tab')
             assert page.evaluate("document.activeElement.matches('.skip') && getComputedStyle(document.activeElement).outlineStyle!='none'")
@@ -138,6 +145,38 @@ def run(engine, directory):
             page.check('[value=training]')
             click('button:text-is("Complete setup")')
             check('after')
+            assert page.locator('.suggestions .preview').count()==3
+            with sqlite3.connect(db) as connection:
+                connection.execute("UPDATE solutions SET name='Team Canvas for International Learning and Community Partnerships' WHERE id=3")
+            click('#hub-nav a:text-is("Recommendations")')
+            assert page.locator('.app-tile').count()==3
+            assert 'Education and training' in page.locator('.suggestion-reason').first.inner_text()
+            assert page.locator('.app-tile [action$="/launch"]').count()==1
+            response=page.reload()
+            assert all(k in response.headers['cache-control'] for k in ['private','no-store'])
+            check('recommendations')
+            page.locator('.dismiss-action').first.focus()
+            with page.expect_navigation():
+                page.keyboard.press('Enter')
+            assert page.evaluate("document.activeElement.matches('[role=status]')")
+            assert page.locator('.app-tile').count()==2
+            check('dismissed')
+            click('.dismissal-list button')
+            assert page.locator('.app-tile').count()==3
+            click('[action$="/settings/recommendations"] button')
+            assert page.locator('.app-tile').count()==1 and 'Featured applications' in page.inner_text('main')
+            check('featured')
+            click('.dismiss-action')
+            assert page.locator('.app-tile').count()==0
+            check('no-suggestions')
+            click('button:text-is("Restore all")')
+            click('[action$="/settings/recommendations"] button')
+            click('form[action$="/3/saved"] button')
+            assert page.url==origin+'/hub/recommendations' and page.locator('.app-tile').count()==2
+            click('#hub-nav a:text-is("My Applications")')
+            click('form[action$="/3/saved"] button')
+            with sqlite3.connect(db) as connection:
+                connection.execute("UPDATE solutions SET name='Team Canvas' WHERE id=3")
             click('#hub-nav a:text-is("Preferences")')
             assert page.is_checked('[value=training]')
             check('preferences')
