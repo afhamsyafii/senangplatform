@@ -7,10 +7,13 @@
     <article class="surface app-tile">
         <div class="tile-heading">
             <x-site.mark :product="$product"/>
-            <div><h3>{{ $product->name }}</h3>{{ $product->category }}</div>
+            <div><h3>{{ $product->name }}</h3>{{ filled($product->category)?$product->category:'Uncategorised' }}</div>
         </div>
         <p>{{ Str::limit($product->overview ?: strip_tags(App\Support\EditorialHtml::render($product->solution_content ?? '')->toHtml()),125) }}</p>
-        <div class="access-note"><x-hub.icon name="info"/>A separate account may be required.</div>
+        @if($product->latest)
+            <strong>Redirect issued · {{ \Carbon\Carbon::parse($product->latest,'UTC')->timezone('Asia/Kuala_Lumpur')->format('j M Y, H:i') }} MYT</strong>
+        @endif
+        <x-hub.actions :product="$product"/>
         <a href="{{ route('hub.detail',$product->slug) }}" aria-label="View details for {{ $product->name }}">View details <span aria-hidden="true">→</span></a>
     </article>
 @endforeach

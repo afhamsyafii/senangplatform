@@ -1,3 +1,9 @@
+# Phase 05 · Application marketplace
+
+[SP2-ODR-003](../governance/decisions/SP2-ODR-003.md) accepts Phase 04 and authorises development from the verified PR #4 merge ebcef1c. Review the [delivery report](phase-05-completion-report.md) for the synthetic launcher, member collections and approval controls. Require independent review, owner acceptance and a separate manual merge decision. Real activation remains blocked by provider authority, separate approval, operational readiness, privacy, retention and owner permission.
+
+Phase 06 requires fresh authorisation after verified manual merge. Agree recommendation taxonomy, explicit preference use, exclusion rules and privacy before work. No scoring or personalisation was added. Earlier plans follow.
+
 # Phase 04 · Senang Hub
 
 The owner accepted Phase 03 and 03A at b545b86. Manual PR #3 merge 7363c48 was verified before Phase 04 development. [Review scope](phase-04-completion-report.md) covers verified member access, optional setup, personal settings and catalogue discovery. Stop for independent review and explicit owner acceptance. No automated merge or production release.

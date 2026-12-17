@@ -92,7 +92,7 @@ final class Sessions
         }
 
         if ($r->user()?->hasVerifiedEmail() && is_string($path)) {
-            foreach (['overview', 'apps', 'discover', 'settings', 'preferences', 'onboarding'] as $name) {
+            foreach (['overview', 'library', 'favourites', 'recent', 'apps', 'discover', 'settings', 'preferences', 'onboarding'] as $name) {
                 if ($path === route('hub.'.$name)) {
                     return route('hub.'.$name, absolute: false);
                 }

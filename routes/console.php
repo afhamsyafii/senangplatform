@@ -3,8 +3,10 @@
 use App\Identity\Administration;
 use App\Identity\Role;
 use App\Identity\Sessions;
+use App\Services\Registry;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Symfony\Component\Console\Output\OutputInterface;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -55,3 +57,27 @@ Artisan::command('identity:expired {user} {--apply}', function () {
 
     return 0;
 })->purpose('Preview expired grants for one synthetic identity. No scheduled cleanup.');
+
+Artisan::command('registry:manage {action} {actor} {solution}', function () {
+    if (! app()->environment('local', 'testing') || ! $this->input->isInteractive() || ! stream_isatty(STDIN) || ! ctype_digit($this->argument('actor')) || ! ctype_digit($this->argument('solution'))) {
+        return 1;
+    }
+    $action = $this->argument('action');
+    $data = [];
+    if ($action === 'propose') {
+        foreach (['provider', 'access', 'website', 'login', 'registration', 'support', 'launch', 'evidence', 'reason'] as $field) {
+            $data[$field] = $this->ask($field);
+        }
+    } elseif ($action !== 'inspect') {
+        $data = ['version' => $this->ask('Version ID'), 'digest' => $this->ask('Exact reviewed digest')];
+    }
+    $result = Registry::manage((int) $this->argument('actor'), $this->secret('Password'), $this->secret('Current authenticator code'), $action, (int) $this->argument('solution'), $data);
+    if ($result === null) {
+        $this->error('Registry operation denied.');
+
+        return 1;
+    }
+    $this->output->writeln(json_encode($result, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR | JSON_HEX_TAG), OutputInterface::OUTPUT_RAW);
+
+    return 0;
+});

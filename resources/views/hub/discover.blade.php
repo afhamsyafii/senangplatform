@@ -3,9 +3,9 @@
     <p class="subtitle">Explore published applications grouped by their catalogue category.</p>
     <div class="hub-grid">
         @forelse($groups as $group)
-            <a class="surface destination" href="{{ route('hub.apps',['category'=>$group->category]) }}">
+            <a class="surface destination" href="{{ route('hub.apps',filled($group->category)?['category'=>$group->category]:['missing'=>1]) }}">
                 <x-hub.icon name="hub.apps"/>
-                <h2>{{ $group->category ?: 'All applications' }}</h2>
+                <h2>{{ filled($group->category)?$group->category:'Uncategorised' }}</h2>
                 {{ trans_choice(':count application|:count applications',$group->getAttribute('total')) }} →
             </a>
         @empty

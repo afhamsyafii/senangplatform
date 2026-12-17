@@ -38,7 +38,7 @@ $ledger = fn () => DB::table('migrations')->orderBy('migration')->pluck('migrati
 $names = array_map(fn ($path) => basename($path, '.php'), glob("$legacy/*.php"));
 $verify = function () use ($fixtures, $ledger, $names) {
     runMigration('migrate:status');
-    checkDatabase($ledger() === [...$names, '2026_04_01_000001_extend_identity', '2026_04_01_000002_create_identity_attempts', '2026_04_01_000003_index_sqlite_grants', '2026_04_02_000001_create_member_preferences'], 'complete original ledger');
+    checkDatabase($ledger() === [...$names, '2026_04_01_000001_extend_identity', '2026_04_01_000002_create_identity_attempts', '2026_04_01_000003_index_sqlite_grants', '2026_04_02_000001_create_member_preferences', '2026_04_03_000001_create_marketplace', '2026_04_04_000001_extend_launch_audit'], 'complete original ledger');
     foreach (array_keys($fixtures) as $table) {
         checkDatabase(Schema::hasTable($table), $table);
     }
@@ -71,6 +71,12 @@ $rollback = function () {
 runMigration('migrate');
 $verify();
 $seed();
+// Rehearse an upgrade of a populated Phase 05 identity ledger on the guarded fixture.
+runMigration('migrate:rollback', ['--step' => 1]);
+DB::table('identity_events')->insert(['event' => 'login', 'outcome' => 'success', 'occurred_at' => now()]);
+$previous = (array) DB::table('identity_events')->sole();
+runMigration('migrate');
+checkDatabase((array) DB::table('identity_events')->sole() == $previous + ['solution_id' => null, 'version_id' => null], '05A existing audit preserved with nullable context');
 $rollback();
 runMigration('migrate');
 $verify();

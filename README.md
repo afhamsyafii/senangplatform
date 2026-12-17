@@ -1,6 +1,10 @@
 # Senang Platform 2.0
 
-## Phase 04 development review
+## Phase 05 development review
+
+Verified members can browse /hub/apps, build /hub/my-apps, mark /hub/favourites and clear /hub/recent. Saving does not confer access. Managed redirects are restricted to isolated synthetic tests. No production or real provider activation. See the [review report](docs/implementation/phase-05-completion-report.md), [registry](docs/architecture/application-registry.md), [approval procedure](docs/security/destination-approval.md), [launcher](docs/architecture/application-launcher.md) and [test instructions](docs/testing/phase-05-test-report.md).
+
+## Historical Phase 04 development review
 
 Senang Hub is available in this development branch to verified members at /hub. Use the [Hub architecture](docs/architecture/hub-architecture.md), [route matrix](docs/security/hub-access-control.md), [verification instructions](docs/testing/phase-04-test-report.md) and [review report](docs/implementation/phase-04-completion-report.md). Build the locked assets before running the disposable browser harness. The harness creates its own synthetic member and catalogue. No shared credentials are needed. Registration, live mail, staff activation, admin, tracking, external access and production remain closed.
 

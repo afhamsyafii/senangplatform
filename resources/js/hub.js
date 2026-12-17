@@ -1,3 +1,11 @@
+import './billing';
+
+document.querySelectorAll('.market-actions form, .preview form').forEach(form => {
+    form.addEventListener('submit', () => { form.querySelector('button').disabled = true; });
+});
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('.market-actions button, .preview button').forEach(button => { button.disabled = false; });
+});
 const drawer = document.querySelector('#hub-nav');
 const toggle = document.querySelector('.drawer-toggle');
 const account = document.querySelector('.member');
@@ -6,6 +14,8 @@ const links = drawer.querySelectorAll('button,a');
 document.body.classList.add('js-hub');
 
 function setDrawer(open) {
+    document.querySelectorAll('.hub-bar,main,.skip').forEach(node => { node.inert = open; });
+    document.body.classList.toggle('drawer-open',open);
     drawer.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded',String(open));
     if (open) {

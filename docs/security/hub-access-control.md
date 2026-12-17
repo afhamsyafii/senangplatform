@@ -1,9 +1,18 @@
 # Hub route and assurance matrix
 
-All ten routes have the web stack, Laravel authentication, IdentitySession and verified email. Read routes also support HEAD. Writes additionally require web request-forgery protection and share a database-backed limit of 12 per account per 60 seconds.
+All nineteen routes have the web stack, Laravel authentication, IdentitySession and verified email. Read routes also support HEAD. All writes require web request-forgery protection. Per-account budgets reset after 60 seconds. Setup and preference writes share 12. Collection writes share 40. Launch allows 12 and clearing allows 6.
 
 |Method|Path|Route|Additional condition or effect|
 |---|---|---|---|
+|GET|/hub/my-apps|hub.library|Own library|
+|GET|/hub/favourites|hub.favourites|Own favourites|
+|GET|/hub/recent|hub.recent|Own latest redirects|
+|PUT|/hub/apps/{application}/saved|hub.save|Save visible application|
+|DELETE|/hub/apps/{application}/saved|hub.remove|Remove own record|
+|PUT|/hub/apps/{application}/favourite|hub.favourite|Save and star visible application|
+|DELETE|/hub/apps/{application}/favourite|hub.unfavourite|Preserve save|
+|POST|/hub/apps/{application}/launch|hub.launch|Recheck locked grant and version before 303|
+|DELETE|/hub/recent|hub.clear|Confirmation and member lock|
 |GET|/hub|hub.overview|Current member only|
 |GET|/hub/apps|hub.apps|Validated directory filters|
 |GET|/hub/apps/{slug}|hub.detail|Routable published solution or 404|
@@ -21,4 +30,10 @@ Only exact generated internal URLs are accepted as continuations. Dynamic detail
 
 MemberPreferences rechecks eligibility, verification, grant and deletion inside the write transaction. A client cannot choose the owner or write role or timestamp fields. Existing sensitive operations remain under Phase 03 reauthentication. The public header checks grant validity and eligibility independently of presentation.
 
-WebBoundary adds private no-store, no-referrer, CSP and noindex on Hub responses. The exception reporter omits request data and SQL bindings. Hub markup has no public structured data or sitemap entries. The catalogue sanitiser and destination checks remain active. No tracking, legacy admin, public registration, managed launch or federation is enabled.
+WebBoundary adds private no-store, no-referrer, CSP and noindex on Hub responses. The exception reporter omits request data and SQL bindings. Hub markup has no public structured data or sitemap entries. The catalogue sanitiser and destination checks remain active. No tracking, legacy admin, public registration, real launch or federation is enabled. [Managed redirects](../architecture/application-launcher.md) require isolated synthetic approval. No registry management web routes exist.
+
+## Dashboard and audit separation
+
+Overview previews reuse the full cards' protected POST form. Favourite saves appear once across the two collection previews. Recent rows show latest redirect time and current eligibility. Hidden products remain excluded. A saved relationship grants no launch privilege.
+
+Member history reads only scoped launch_events. No Hub, public, export or legacy administration route reads restricted launch decisions. Clearing removes the caller's personal history while identity_events and registry_actions survive. Internal application, version and member IDs can reveal associations. Future operational access requires explicit authorisation, purpose limits and retention review. No scheduled erasure or second member feed is enabled.

@@ -1,16 +1,14 @@
 <x-hub.layout title="Applications">
     <a href="{{ route('hub.apps') }}">← Back to applications</a>
-    <div class="tile-heading hub-heading"><x-site.mark :product="$product"/><div><h1>{{ $product->name }}</h1>{{ $product->category }}</div></div>
+    <div class="tile-heading hub-heading"><x-site.mark :product="$product"/><div><h1>{{ $product->name }}</h1>{{ filled($product->category)?$product->category:'Uncategorised' }}</div></div>
     <p class="subtitle">{{ $product->overview }}</p>
     <div class="surface editorial">
         <h2>Access &amp; accounts</h2>
         <p>This application operates independently. A separate account or subscription may be required. Senang does not automatically sign you in.</p>
-        @unless(App\Support\Destination::product($product->slug,$product->solution_url))
-            <strong>Website pending verification</strong>
-        @endunless
+        <x-hub.actions :product="$product"/>
         @if($product->solution_content)
             <h2 class="hub-heading">Overview</h2>
-            {{ App\Support\EditorialHtml::render($product->solution_content) }}
+            {{ App\Support\EditorialHtml::render($product->solution_content,false) }}
         @endif
     </div>
     @if($product->features->isNotEmpty())

@@ -3,7 +3,10 @@
 |Entry|Member task|Next action|
 |---|---|---|
 |Overview|Check identity, resume setup or browse a short deterministic selection|Set preferences, skip, view all or manage security|
-|Applications|Find published products by text or category|Sort, page, reset or inspect details|
+|All Applications|Search by text, category, reviewed provider or access|Sort, save, favourite or inspect details|
+|My Applications|Review visible saves and remove unavailable items|Filter by category or sort|
+|Favourites|View starred applications|Unfavourite while retaining a save|
+|Recently Accessed|Review the latest redirect for each application|Inspect current availability or confirm clearing|
 |Application detail|Review access conditions, features, plans, tutorials and related products|Return to directory or read existing resources|
 |Discover|Browse categories with published counts|Open a filtered directory|
 |Profile|Maintain personal details and credentials|Use existing verification and deletion workflows|

@@ -23,8 +23,8 @@ final class PublicCatalogue
 
     public static function products(): Builder
     {
-        $query = Solutions::query()->where('status', 'active');
-        $query->whereNotIn('slug', self::RESERVED);
+        $query = Solutions::query()->where('solutions.status', 'active');
+        $query->whereNotIn('solutions.slug', self::RESERVED);
 
         return self::routable($query);
     }
@@ -32,11 +32,12 @@ final class PublicCatalogue
     private static function routable(Builder $query): Builder
     {
         // Stored slugs must represent one unambiguous URL segment.
-        $query->where('slug', '!=', '');
+        $column = $query->qualifyColumn('slug');
+        $query->where($column, '!=', '');
         if ($query->getModel()->getConnection()->getDriverName() === 'sqlite') {
-            $query->whereRaw("slug NOT GLOB '*[^a-zA-Z0-9_-]*'");
+            $query->whereRaw("$column NOT GLOB '*[^a-zA-Z0-9_-]*'");
         } else {
-            $query->whereRaw("slug NOT REGEXP '[^a-zA-Z0-9_-]'");
+            $query->whereRaw("$column NOT REGEXP '[^a-zA-Z0-9_-]'");
         }
 
         return $query;
