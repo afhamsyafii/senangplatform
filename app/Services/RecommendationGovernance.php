@@ -48,7 +48,19 @@ final class RecommendationGovernance
         }, 3);
     }
 
-    public static function approved(object $rule): bool
+    public static function active(object $rule): bool
+    {
+        if (! $rule->activated_at || ! self::approved($rule)) {
+            return false;
+        }
+        if ($rule->id === 1) {
+            return $rule->reason === 'SP2-ODR-004' && $rule->proposer === null && $rule->activator === null;
+        }
+
+        return $rule->proposer !== null && $rule->activator !== null && $rule->proposer !== $rule->activator;
+    }
+
+    private static function approved(object $rule): bool
     {
         foreach (self::WEIGHTS as $key => $weight) {
             if ($weight !== $rule->$key) {

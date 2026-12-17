@@ -16,7 +16,7 @@ final class Recommendations
             $rule = DB::table('recommendation_state as s')->join('recommendation_rules as r', 's.rule_id', '=', 'r.id')
                 ->where('s.scope', 'hub')->whereNotNull('r.activated_at')->select('r.*')->first();
             $ranked = [];
-            if ($rule && RecommendationGovernance::approved($rule)) {
+            if ($rule && RecommendationGovernance::active($rule)) {
                 $ranked = self::rank($member, $rule, $enabled && isset($prefs['completed_at']) ? $prefs : [], max(1, min(12, $limit)));
             }
             $items = collect();
@@ -51,7 +51,7 @@ final class Recommendations
             if ($app->slug !== $app->mapped_slug || ! in_array($app->featured, [0, 1], true) || $app->display_order < 0 || $app->display_order > 1000000) {
                 continue;
             }
-            $match = self::match($prefs, $rule, $app);
+            $match = self::score($prefs, $rule, $app);
             if (! $match || ($personal && ! $match['matched'])) {
                 continue;
             }
@@ -69,7 +69,7 @@ final class Recommendations
         return $best;
     }
 
-    private static function match(array $prefs, object $rule, object $app): ?array
+    public static function score(array $prefs, object $rule, object $app): ?array
     {
         $interests = json_decode($app->interests);
         $industries = json_decode($app->industries);

@@ -40,7 +40,7 @@
             </div>
         </section>
     @endif
-    @if($products->isNotEmpty() || ($saved->isEmpty() && $favourites->isEmpty() && $recent->isEmpty()))
+    @if($products->isNotEmpty() || ($saved->isEmpty() && $favourites->isEmpty() && $recent->isEmpty() && $suggestions['items']->isEmpty()))
         <section class="overview-collection">
             <div class="row hub-heading">
                 <h2>Explore applications</h2>
