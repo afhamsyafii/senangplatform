@@ -50,7 +50,7 @@ final class MarketplaceController
         abort_if($request->except(['_token', '_method', 'from', 'slug']) !== [], 422);
         Marketplace::change($request, $application);
         $from = $request->input('from');
-        $route = in_array($from, ['hub.library', 'hub.favourites', 'hub.recent', 'hub.overview', 'hub.apps'], true) ? $from : 'hub.apps';
+        $route = in_array($from, ['hub.library', 'hub.favourites', 'hub.recent', 'hub.overview', 'hub.recommendations', 'hub.apps'], true) ? $from : 'hub.apps';
         if ($from === 'hub.detail' && is_string($request->input('slug')) && PublicCatalogue::products()->whereKey($application)->where('slug', $request->input('slug'))->exists()) {
             return to_route('hub.detail', $request->input('slug'));
         }

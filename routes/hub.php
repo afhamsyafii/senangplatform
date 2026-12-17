@@ -3,10 +3,18 @@
 use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\HubController;
 use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\RecommendationController;
 use App\Http\Middleware\IdentitySession;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('hub')->name('hub.')->middleware(['auth', IdentitySession::class, 'verified'])->group(function () {
+    Route::get('recommendations', [RecommendationController::class, 'index'])->name('recommendations');
+    Route::controller(RecommendationController::class)->middleware('identity.limit:30,recommendations')->group(function () {
+        Route::put('recommendations/{application}/dismissed', 'change')->where('application', '[1-9][0-9]{0,17}')->name('dismiss');
+        Route::delete('recommendations/{application}/dismissed', 'change')->where('application', '[1-9][0-9]{0,17}')->name('restore');
+        Route::delete('recommendations/dismissed', 'change')->name('restoreAll');
+        Route::put('settings/recommendations', 'change')->name('personalisation');
+    });
     Route::controller(MarketplaceController::class)->group(function () {
         Route::get('my-apps', 'library')->name('library');
         Route::get('favourites', 'library')->name('favourites');
