@@ -1,3 +1,7 @@
+# Phase 06 · Personalised recommendations
+
+[SP2-ODR-004](../governance/decisions/SP2-ODR-004.md) accepts the Phase 05A merge and authorises this development increment. See [delivery evidence](phase-06-completion-report.md). Review the closed taxonomy, ranking, restoration, opt-out and private management independently. Keep all operational gates closed. After explicit acceptance and an authorised manual merge, verify the resulting tree and obtain separate Phase 07 scope. Future administrative tools must preserve these permissions and governance boundaries. Earlier roadmap entries follow.
+
 # Phase 05 · Application marketplace
 
 [SP2-ODR-003](../governance/decisions/SP2-ODR-003.md) accepts Phase 04 and authorises development from the verified PR #4 merge ebcef1c. Review the [delivery report](phase-05-completion-report.md) for the synthetic launcher, member collections and approval controls. Require independent review, owner acceptance and a separate manual merge decision. Real activation remains blocked by provider authority, separate approval, operational readiness, privacy, retention and owner permission.

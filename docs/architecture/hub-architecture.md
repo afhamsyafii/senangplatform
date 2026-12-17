@@ -13,3 +13,7 @@ The workspace runs inside the existing Laravel web application. Blade renders th
 ## Phase 05 integration
 
 [Registry metadata](application-registry.md) extends the directory with reviewed provider and access filters. [Personal collections](saved-applications.md) and [latest redirects](application-launcher.md) precede discovery. The mobile drawer isolates background controls and restores focus. Billing controls share the public script. Personalisation awaits Phase 06 and announcements await a governed Phase 07/08 source.
+
+## Phase 06 recommendations
+
+The [engine](recommendation-engine.md) supplies three compact preview items after discovery and before account security. The paired collection preview, recent rows, optional setup and account controls remain. A control link replaces the earlier release notice when no suggestion is available. The dedicated workspace destination offers up to 12 full cards with the existing verified marketplace actions. Status messages receive focus on return. Controls also work with ordinary HTML forms. Preferences links to the personalisation control without changing onboarding requirements.

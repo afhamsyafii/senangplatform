@@ -1,0 +1,17 @@
+# Hub recommendation engine
+
+[SP2-ODR-004](../governance/decisions/SP2-ODR-004.md) authorises development on the accepted Phase 05A merge. The engine shares the Laravel application, connection, identity controls, existing member preferences, Solutions keys and marketplace. No new account, separate catalogue, job queue, remote provider or score store is involved.
+
+## Request flow
+
+1. Recommendations::forMember reads the preference row and current [rule](recommendation-rules.md) in a transaction. Personal matching needs completed preferences and personalisation enabled. Each supplied dimension can match independently. Absent, skipped or disabled preferences yield featured candidates only.
+2. PublicCatalogue::products enforces active publication and routable slugs. The query joins the highest mapping revision per solution before applying retirement. A retired replacement therefore cannot reveal its predecessor. Current member saves and dismissals are excluded by indexed subqueries. Favourites are saves. Changed slugs and malformed or unknown taxonomy entries invalidate the entire mapping, including its featured flag.
+3. Score the remaining rows in ID batches of 100. A first genuine match discards provisional featured-only results. Subsequent unmatched applications cannot pad a short list. Without matches show only governed featured entries. Without either show a preferences link and the catalogue. No launch history, recent activity, usage or profile inference changes this decision.
+4. Retain three ranked records on Overview and at most twelve on Recommendations. Resolve their full published rows together and call Marketplace::prepare for current trusted metadata, launch controls and availability. Suggestions can include a published product whose launch is unavailable. Existing POST checks are authoritative even after a card was rendered.
+5. Overview excludes these suggestions from its ordinary discovery preview. Its favourites, saved and recent queries remain independent. A changed membership or product can take effect between independent sections. No older document can be withdrawn from a browser.
+
+## Cost and consistency
+
+With eight inventory entries a bounded PHP comparison avoids divergent database collations. Ranking uses O(N K log K) time for N eligible rows and K up to 12. Application memory covers a batch, K records and their hydrated cards. SQL must also group historical revisions using the solution and revision index. Per batch cost can grow with history. No per-card reads, candidate score persistence or shared member cache. The dedicated page presents a top list, not an exhaustive catalogue. Dismissals paginate independently by 12, using time and solution ID. See the [synthetic measurement](../testing/phase-06-test-report.md). Reassess execution plans and pagination before scaling.
+
+One transaction covers the recommendation snapshot, and the dedicated page reads dismissal state within the same outer transaction. Tested strict engines use repeatable reads. SQLite IMMEDIATE serialises competing writers. Session and member locks order mutations with preference changes and saves. Governance locks the staff actor then the relevant solution or state row. A stale revision or pointer is refused. Test barriers cover specific orderings only. Changes committed after a snapshot appear on a subsequent read. Production isolation and load testing remain open.

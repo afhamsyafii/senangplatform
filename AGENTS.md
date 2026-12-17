@@ -1,3 +1,7 @@
+# Phase 06
+
+[SP2-ODR-004](docs/governance/decisions/SP2-ODR-004.md) accepts Phase 05 and 05A and authorises recommendation development on 2e78fde. Preserve all four records, SRS v0.1 and the [privacy boundary](docs/security/recommendation-privacy.md). Reuse MemberPreferences and PublicCatalogue. Keep real mappings and featured selections closed. Restrict operations to the [private procedure](docs/operations/recommendation-rule-management.md) with synthetic fixtures. Use [guarded checks](docs/testing/phase-06-test-report.md). No behavioural scoring, automatic retention, external processing, real activation, automatic merge, production deployment or Phase 07. Stop at independent draft review. Historical instructions follow.
+
 # Phase 05
 
 [SP2-ODR-003](docs/governance/decisions/SP2-ODR-003.md) supersedes the Phase 04 stop for marketplace development only. Preserve SP2-SRS-001 v0.1 and all three decisions. Follow the [registry policy](docs/security/destination-approval.md) and [verification guide](docs/testing/phase-05-test-report.md). Use disposable identities and synthetic destinations only. Never promote observed URLs or bypass independent review. No production, real launch, live identity email, privileged provisioning, public registration, legacy administration, SSO, tracking or automatic retention. Stop at independent draft review. No automatic merge or Phase 06. Earlier phase instructions follow.
